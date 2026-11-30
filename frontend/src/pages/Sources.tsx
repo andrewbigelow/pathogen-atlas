@@ -65,8 +65,8 @@ export default function Sources() {
     <div className="grid">
       <HowTo id="sources">
         <ol>
-          <li>Set the filters above, including the <Term k="amr">AMR gene</Term>. They apply to every chart on this page.</li>
-          <li>In the first chart, tick the <Term k="source">sources</Term> to compare and pick a measure. Hover lines and boxes for exact values.</li>
+          <li>Set the filters below, including the <Term k="amr">AMR gene</Term>. They apply to every chart on this page.</li>
+          <li>In the first chart, tick the <Term k="source">sources</Term> to compare and pick a measure. Hover over lines and boxes for exact values.</li>
           <li>In the second chart, <b>click states</b> on the map (<b>Ctrl/⌘-click</b> for several) to compare their source mix.</li>
         </ol>
       </HowTo>
@@ -82,7 +82,7 @@ export default function Sources() {
       <div className="card" style={{ opacity: gs.loading ? 0.6 : 1 }}>
         <SectionHead title={<><i>{gene}</i>&nbsp;carriers by source</>}
           sub={<>US isolates carrying {gene}, {f.y0}–{f.y1}</>}
-          hint="Hover for values"
+          hint="Hover over a line for values"
           info={<>
             <p>Left: one line per <Term k="source">source</Term> by year, in the measure chosen below. Pick which sources to compare with the chips.</p>
             <p>Right: the <Term k="subsource">sub-sources</Term> of the carriers (e.g. chicken within food); box size = number of isolates.</p>
@@ -260,7 +260,7 @@ function StateCompare({ params, show, hide, minN }: { params: Record<string, str
         hint="Click a state · Ctrl/⌘-click to add"
         info={<>
           <p>Click a state on the map to show its mix; Ctrl/⌘-click adds more states side by side (the selection is shared with the State surveillance page).</p>
-          <p>Each box is a <Term k="subsource">sub-source</Term>, sized by its number of <Term k="isolate">isolates</Term> and coloured by <Term k="source">source</Term>. Change the years in the filters to see how the mix shifts.</p>
+          <p>Each box is a <Term k="subsource">sub-source</Term>, sized by its number of <Term k="isolate">isolates</Term> and colored by <Term k="source">source</Term>. Change the years in the filters to see how the mix shifts.</p>
         </>} />
       <div className="grid g-map">
         <div>

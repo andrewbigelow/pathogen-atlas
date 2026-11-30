@@ -141,7 +141,7 @@ function About() {
         <div className="about-step">
           <h4>3 · Trace it to a source</h4>
           <p>Isolate sources shows which foods and animals carry the gene and how that mix differs between states, so a state-level signal
-            can be tied to a specific commodity rather than left as a map colour.</p>
+            can be tied to a specific commodity rather than left as a map color.</p>
         </div>
         <div className="about-step">
           <h4>4 · Check whether it is one outbreak</h4>
@@ -151,7 +151,7 @@ function About() {
         <div className="about-step">
           <h4>5 · Check the data before you believe it</h4>
           <p>The coverage figure in the header is live for the filters you have set. Open it before drawing a conclusion — if most isolates
-            in your selection lack a state or a year, the pattern you are looking at may be a reporting artefact.</p>
+            in your selection lack a state or a year, the pattern you are looking at may be a reporting artifact.</p>
         </div>
       </div>
       <p className="muted small">
@@ -175,7 +175,7 @@ function About() {
           rather than the animal itself. USDA cash receipts cover commodities raised for sale, so companion animals have no denominator and are
           excluded whenever you normalize by species.</li>
         <li><b>Combine years by</b>: each measure is computed per year, then combined across the year range. “Sum” pools the years
-          (Σ isolates ÷ Σ receipts for rates, Σ carriers ÷ Σ isolates for prevalence); mean, median, min and max summarise the yearly values.</li>
+          (Σ isolates ÷ Σ receipts for rates, Σ carriers ÷ Σ isolates for prevalence); mean, median, min and max summarize the yearly values.</li>
         <li><b>Filters</b>: each page keeps its own filters, year window and state selection, so changing one page never changes another.
           The data-coverage summary in the header (click it for details) always reflects the filters of the page you are on.</li>
         <li><b>Discrepancy</b>: percentile rank of a state's gene prevalence minus the percentile rank of its normalized detection rate

@@ -75,17 +75,17 @@ Counts are from the NCBI snapshot of 13–15 Nov 2026 and the USDA release of 3 
 
 | Task | Page | View |
 |---|---|---|
-| T1 states above an adjusted-rate threshold | State surveillance | Shared map (colour by detection rate) + linear ranked bars with a draggable threshold line/handle |
+| T1 states above an adjusted-rate threshold | State surveillance | Shared map (color by detection rate) + linear ranked bars with a draggable threshold line/handle |
 | T2 years a state is above threshold | State surveillance | Line chart per selected state, draggable horizontal threshold (synced with T1), years above listed in the summary table |
-| T3 compare states on AMR gene prevalence | State surveillance | Map (colour by prevalence) + ranked prevalence with 95% Wilson CI + selected states vs national trend |
-| T4 prevalence vs detection discrepancy | State surveillance | Log scatter coloured red/blue/grey by discrepancy threshold, flagged table, map colouring |
+| T3 compare states on AMR gene prevalence | State surveillance | Map (color by prevalence) + ranked prevalence with 95% Wilson CI + selected states vs national trend |
+| T4 prevalence vs detection discrepancy | State surveillance | Log scatter colored red/blue/gray by discrepancy threshold, flagged table, map coloring |
 | T5 top-k clusters above a discovery-rate threshold | SNP clusters | Ranked bars stacked by source, top-k stepper, draggable threshold |
 | T6 clusters with similar discovery curves | SNP clusters | Correlation network + detail panel + small multiples (peak marker) + correlation matrix |
 | T7 source share of a gene's carriers over time | Isolate sources | One line per chosen source (share among chosen / of all / count / carriage %) + sub-source treemap |
 | T8 compare source shares between states | Isolate sources | Map to pick states + one sub-source treemap per state, side by side |
 | T9 share with usable date and state | Header widget + Data coverage drawer | Summary for the current page's filters; drawer breaks it down by source, year, state provenance and date precision |
 
-The **State surveillance** page has one map shared by T1, T3 and T4. A "Colour map by" dropdown picks the measure, and the year range and "Combine years by" dropdown sit under the map. States selected on the map, bars or scatter appear in a summary table (rate, years above threshold, prevalence with CI, discrepancy) and drive every section below. Plain click selects one item; Ctrl/⌘-click adds or removes. This applies everywhere, including clusters.
+The **State surveillance** page has one map shared by T1, T3 and T4. Three view tabs under the map (Detection rate / AMR gene prevalence / Discrepancy) show one section at a time and set the map's coloring. The year range and "Combine years by" appear both in the filter panel and under the map, and stay in sync. States selected on the map, bars or scatter appear in a summary table (rate, years above threshold, prevalence with CI, discrepancy) and drive every section below. Plain click selects one item; Ctrl/⌘-click adds or removes. This applies everywhere, including clusters.
 
 Each page keeps **its own filters**, grouped as Isolates / AMR / Time / Measure, so changing one page never changes another:
 

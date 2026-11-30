@@ -66,7 +66,7 @@ export function USMap({ value, color, flagged, selected = [], onClick, tip, show
             />
           )
         })}
-        {/* selected states: labelled pin at the centroid (outline color would vanish on the blue ramp) */}
+        {/* selected states: labeled pin at the centroid (outline color would vanish on the blue ramp) */}
         {features.filter((f) => selected.includes(NAME_TO_ABBR[f.properties.name])).map((f) => {
           const a = NAME_TO_ABBR[f.properties.name]
           const [cx, cy] = path.centroid(f)

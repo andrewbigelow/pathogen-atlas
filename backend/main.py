@@ -95,7 +95,7 @@ class F:
         return sorted(subs)
 
     def commodities(self) -> list[str]:
-        """USDA commodities matching the host / product filter (for species normalisation)."""
+        """USDA commodities matching the host / product filter (for species normalization)."""
         subs = self.subs()
         keys = SUB_COMM if subs is None else {s: SUB_COMM[s] for s in subs if s in SUB_COMM}
         return sorted(set(keys.values()))
@@ -144,7 +144,7 @@ class F:
 
 
 def receipts_cte(norm: str, commodity: str, f: F) -> tuple[str, list]:
-    """SQL for r(state, year, receipts_k) under the chosen normalisation."""
+    """SQL for r(state, year, receipts_k) under the chosen normalization."""
     if norm == "species":
         comms = f.commodities() or ["__none__"]
         return (f"""SELECT state, year, sum(receipts_k) AS receipts_k FROM receipts
@@ -246,7 +246,7 @@ def completeness(f: F = Depends()):
 # ---------------------------------------------------- T1 / T2 adjusted isolate rate
 @app.get("/api/state_rates")
 def state_rates(f: F = Depends(), commodity: str = "all", norm: str = "economic"):
-    """Per state x year: isolate count, denominator and the normalised rate.
+    """Per state x year: isolate count, denominator and the normalized rate.
     norm = economic (isolates per $1B of `commodity` receipts), species (isolates of each host
     species per $1B of that species' own commodity) or none (raw count)."""
     f.states = []

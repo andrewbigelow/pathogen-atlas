@@ -78,7 +78,7 @@ export default function Clusters() {
     <div className="grid">
       <HowTo id="clusters">
         <ol>
-          <li>Set the filters above. They apply to every chart on this page.</li>
+          <li>Set the filters below. They apply to every chart on this page.</li>
           <li>The bar chart ranks the largest <Term k="snp">SNP clusters</Term>; the network links clusters with similar trends over time.</li>
           <li><b>Click a cluster</b> in either chart (<b>Ctrl/⌘-click</b> for several) to compare their curves and see details.</li>
         </ol>
@@ -118,9 +118,9 @@ export default function Clusters() {
             sub={<>Linked when {gran}ly counts correlate ≥ {minCorr.toFixed(2)}</>}
             hint="Click a node · drag to pan · Ctrl/⌘+scroll to zoom"
             info={<>
-              <p>Each circle is one of the top {netK} <Term k="snp">SNP clusters</Term> (the same ranking as the bar chart above): size = number of isolates, colour = main <Term k="source">source</Term>.</p>
+              <p>Each circle is one of the top {netK} <Term k="snp">SNP clusters</Term> (the same ranking as the bar chart above): size = number of isolates, color = main <Term k="source">source</Term>.</p>
               <p>A line joins two clusters whose {gran}ly isolate counts rise and fall together (Pearson correlation ≥ {minCorr.toFixed(2)}), e.g. a clinical cluster tracking a food cluster.</p>
-              <p>Hover a circle to see its neighbours; click it to see details and add it to the comparison (Ctrl/⌘-click for several).</p>
+              <p>Hover over a circle to see its neighbors; click it to see details and add it to the comparison (Ctrl/⌘-click for several).</p>
             </>} />
           <div className="controls">
             <Stepper label="Network size" value={netK} min={10} max={200} step={10} onChange={setNetK} />

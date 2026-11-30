@@ -72,14 +72,14 @@ export function useDark() {
 // ------------------------------------------------------------------ color
 /** Sequential ramp: magma. Light mode runs pale yellow -> deep purple (low recedes into the light
  *  surface); dark mode runs deep purple -> bright yellow. Both ends are trimmed so no value is
- *  surface-coloured (near-white / near-black). */
+ *  surface-colored (near-white / near-black). */
 export function seqInterpolator(dark: boolean) {
   return dark
     ? (t: number) => d3.interpolateMagma(0.14 + 0.84 * t)
     : (t: number) => d3.interpolateMagma(0.96 - 0.82 * t)
 }
 
-/** n distinct line colours sampled from magma, avoiding the ends that vanish on the surface. */
+/** n distinct line colors sampled from magma, avoiding the ends that vanish on the surface. */
 export function magmaSeries(n: number, dark: boolean): string[] {
   const [a, b] = dark ? [0.48, 0.95] : [0.12, 0.8]
   if (n <= 1) return [d3.interpolateMagma(dark ? 0.7 : 0.5)]
@@ -170,7 +170,7 @@ export function dodgeLabels(ys: number[], gap: number, lo: number, hi: number): 
         moved = true
       }
     }
-    // pin to bounds, then push neighbours away from the walls
+    // pin to bounds, then push neighbors away from the walls
     if (pos.length) {
       if (pos[0] < lo) pos[0] = lo
       for (let k = 1; k < pos.length; k++) pos[k] = Math.max(pos[k], pos[k - 1] + gap)
@@ -231,7 +231,7 @@ export function aggregate(vals: number[], how: AggHow, pooled?: number | null): 
   return (how === 'mean' ? d3.mean(v) : how === 'median' ? d3.median(v) : how === 'min' ? d3.min(v) : d3.max(v)) ?? null
 }
 
-/** Aggregate a state's yearly normalised rates; "sum" pools counts over receipts. */
+/** Aggregate a state's yearly normalized rates; "sum" pools counts over receipts. */
 export function aggRate(rows: { n: number; receipts_k: number | null; rate: number | null }[], how: AggHow, norm: string) {
   const withDen = rows.filter((r) => r.rate != null)
   const n = d3.sum(withDen, (r) => r.n)

@@ -413,7 +413,7 @@ button.coverage:hover { border-color: var(--border); background: var(--surface-2
 .howto-body ol { margin: 0; padding-left: 18px; } .howto-body li { margin: 1px 0; }
 .howto-show { justify-self: start; }
 
-/* States page view tabs (drive the map colour and the section shown) */
+/* States page view tabs (drive the map color and the section shown) */
 .view-tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
 .view-tabs .vt {
   border: 1px solid var(--border); background: var(--surface-1); color: var(--text-secondary); border-radius: 8px;

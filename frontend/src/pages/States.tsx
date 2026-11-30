@@ -65,7 +65,7 @@ export default function States() {
   const okRates = base.filter((s) => s.ok && s.rate != null).map((s) => s.rate!).sort(d3.ascending)
   const thr = threshold ?? tidy(d3.quantile(okRates, 0.75) ?? 0)
 
-  // discrepancy = percentile rank of prevalence − percentile rank of normalised detection rate
+  // discrepancy = percentile rank of prevalence − percentile rank of normalized detection rate
   const rows = useMemo<Row[]>(() => {
     const v = base.filter((s) => s.ok && s.prevalence != null && s.rate != null && s.rate > 0)
     const pr = (arr: number[], x: number) => (arr.filter((a) => a < x).length + 0.5 * (arr.filter((a) => a === x).length - 1)) / Math.max(1, arr.length - 1)
@@ -99,7 +99,7 @@ export default function States() {
   const flagged = new Set(ranked.filter((r) => (r.rate ?? 0) >= thr).map((r) => r.state))
   const discRows = rows.filter((r) => r.d != null)
 
-  // map colouring
+  // map coloring
   const rates = ranked.map((r) => r.rate!).filter((r) => r > 0).sort(d3.ascending)
   const hi = Math.max(d3.quantile(rates, 0.98) ?? 1, 0.02)
   const lo = Math.min(Math.max(0.01, d3.quantile(rates, 0.02) ?? 0.1), hi / 10)
@@ -141,9 +141,9 @@ export default function States() {
     <div className="grid" style={{ opacity: loading ? 0.6 : 1 }}>
       <HowTo id="states">
         <ol>
-          <li>Set the filters above. They apply to every chart on this page.</li>
+          <li>Set the filters below. They apply to every chart on this page.</li>
           <li><b>Click a state</b> on the map, a bar or a dot to select it. <b>Ctrl/⌘-click</b> adds or removes more states. Selected states appear in the table and are highlighted in every chart.</li>
-          <li>Use the three views under the map to switch between <Term k="detection">detection rate</Term>, <Term k="prevalence">AMR gene prevalence</Term> and <Term k="discrepancy">discrepancy</Term>. The map colours change with the view.</li>
+          <li>Use the three views under the map to switch between <Term k="detection">detection rate</Term>, <Term k="prevalence">AMR gene prevalence</Term> and <Term k="discrepancy">discrepancy</Term>. The map colors change with the view.</li>
         </ol>
       </HowTo>
       {filters}
@@ -152,10 +152,10 @@ export default function States() {
         <div className="grid g-2e">
           <div>
             <SectionHead title="State map" hint="Click a state · Ctrl/⌘-click to add"
-              sub={<>Coloured by {COLOR_BY.find((c) => c.v === view)!.label.toLowerCase()} · {f.y0}–{f.y1}</>}
+              sub={<>Colored by {COLOR_BY.find((c) => c.v === view)!.label.toLowerCase()} · {f.y0}–{f.y1}</>}
               info={<>
-                <p>Each state is coloured by the measure of the view selected below. Hover a state for its numbers.</p>
-                <p>Hatched states have fewer than {minN} <Term k="isolate">isolates</Term> and are not ranked. Grey states have no data.</p>
+                <p>Each state is colored by the measure of the view selected below. Hover over a state for its numbers.</p>
+                <p>Hatched states have fewer than {minN} <Term k="isolate">isolates</Term> and are not ranked. Gray states have no data.</p>
               </>} />
             <USMap
               value={mapValue}
@@ -213,10 +213,10 @@ export default function States() {
         {view === 'prev' && <>
           <SectionHead title={<><i>{gene}</i>&nbsp;prevalence by state</>}
             sub={<>% of {sourcesTxt} isolates carrying {gene}, {f.y0}–{f.y1}</>}
-            hint="Click a row to select · hover for numbers"
+            hint="Click a row to select · hover over a row for numbers"
             info={<>
               <p><Term k="prevalence">Prevalence</Term> = share of isolates carrying the selected <Term k="amr">AMR gene</Term>(s).</p>
-              <p>{f.agg === 'sum' ? 'All years are pooled; the grey line is the 95% confidence interval (wider = fewer isolates).' : `Computed per year, then combined by ${f.agg}.`}</p>
+              <p>{f.agg === 'sum' ? 'All years are pooled; the gray line is the 95% confidence interval (wider = fewer isolates).' : `Computed per year, then combined by ${f.agg}.`}</p>
               <p>Right: prevalence by year for the selected states against the national line (dashed). A state's point needs ≥ 5 isolates that year.</p>
             </>} />
           <div className="grid g-2e">
@@ -471,7 +471,7 @@ function FocusLines({ rows, thr, setThr, states, dark, unit, isDefault, pick, sh
         <DragThreshold orient="h" at={thrY} from={m.l} to={w - m.r} label={`threshold ${fmtRate(thr)}`}
           onChange={(py) => setThr(tidy(Math.max(scale === 'log' ? y.domain()[0] : 0, Math.min(y.domain()[1], y.invert(py)))))} />
       </svg>
-      <div className="muted small">Shaded band and filled points = at or above the threshold. Hover a chip to highlight one state.</div>
+      <div className="muted small">Shaded band and filled points = at or above the threshold. Hover over a chip to highlight one state.</div>
     </div>
   )
 }
@@ -498,7 +498,7 @@ function PrevDots({ rows, show, hide, tip, selected, onPick, pooled, gene }: {
   return (
     <div ref={ref}>
       <div className="field-label">Top 25 states{extra.length ? ' + selected' : ''}</div>
-      <div className="axis-cap">Axis: % of isolates carrying {gene}{pooled ? ' · grey line = 95% confidence interval' : ''}</div>
+      <div className="axis-cap">Axis: % of isolates carrying {gene}{pooled ? ' · gray line = 95% confidence interval' : ''}</div>
       <svg width={w} height={yOf(list.length) + 4}>
         {x.ticks(5).map((t) => (
           <g key={t} className="grid"><line x1={x(t)} x2={x(t)} y1={m.t - 4} y2={yOf(list.length)} />

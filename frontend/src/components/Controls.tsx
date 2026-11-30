@@ -89,7 +89,7 @@ export function YearRange() {
 
 // ---------------------------------------------------------------- filter panel
 
-/** Section filter card: labelled groups of fields plus a reset link for this section only. */
+/** Section filter card: labeled groups of fields plus a reset link for this section only. */
 export function FilterPanel({ children, note }: { children: ReactNode; note?: ReactNode }) {
   const { reset } = useSection()
   return (
@@ -116,7 +116,7 @@ export function commodityLabel(meta: Meta, key: string) {
   return meta.commodities.find((c) => c.key === key)?.label ?? key
 }
 
-/** Human-readable unit for the current normalisation. */
+/** Human-readable unit for the current normalization. */
 export function normUnit(f: Filters, meta: Meta, short = false) {
   if (f.norm === 'none') return 'isolates'
   if (f.norm === 'species') return short ? 'isolates per $1B (matching species)' : "isolates per $1B of each host species' own cash receipts"
