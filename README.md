@@ -80,7 +80,7 @@ Counts are from the NCBI snapshot of 13–15 Nov 2026 and the USDA release of 3 
 | T3 compare states on AMR gene prevalence | State surveillance | Map (color by prevalence) + ranked prevalence with 95% Wilson CI + selected states vs national trend |
 | T4 prevalence vs detection discrepancy | State surveillance | Log scatter colored red/blue/gray by discrepancy threshold, flagged table, map coloring |
 | T5 top-k clusters above a discovery-rate threshold | SNP clusters | Ranked bars stacked by source, top-k stepper, draggable threshold |
-| T6 clusters with similar discovery curves | SNP clusters | Spearman correlation network + detail panel + small multiples (peak marker) + correlation matrix |
+| T6 clusters with similar discovery curves | SNP clusters | Correlation network (Spearman by default, Pearson optional) + detail panel + small multiples (peak marker) + correlation matrix |
 | T7 source share of a gene's carriers over time | Isolate sources | One line per chosen source (share among chosen / of all / count / carriage %) + sub-source treemap |
 | T8 compare source shares between states | Isolate sources | Map to pick states + one sub-source treemap per state, side by side |
 | T9 share with usable date and state | Header widget + Data coverage drawer | Summary for the current page's filters; drawer breaks it down by source, year, state provenance and date precision |

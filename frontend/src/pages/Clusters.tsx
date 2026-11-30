@@ -42,6 +42,9 @@ function clusterRows(c: ClusterRow, years: number, agg: AggHow) {
   ]
 }
 
+type CorrMethod = 'spearman' | 'pearson'
+const METHOD_NAME: Record<CorrMethod, string> = { spearman: 'Spearman', pearson: 'Pearson' }
+
 export default function Clusters() {
   const { f, selectedStates } = useSection()
   const { selectedClusters, pickCluster, setSelectedClusters } = useStore()
@@ -51,6 +54,7 @@ export default function Clusters() {
   const [rateThr, setRateThr] = useState<number | null>(null)
   const [netK, setNetK] = useState(80)
   const [minCorr, setMinCorr] = useState(0.8)
+  const [method, setMethod] = useState<CorrMethod>('spearman')
   const [gran, setGran] = useState<'year' | 'month'>('month')
   // clusters whose details are shown under the network (last clicked first)
   const [focus, setFocus] = useState<string[]>([])
@@ -59,7 +63,7 @@ export default function Clusters() {
     host: f.host, product: f.product, gene: f.gene, states: selectedStates.join(','),
   }
   const top = useApi<ClusterRow[]>('clusters/top', { ...base, k, agg: f.agg, min_n: minN })
-  const net = useApi<Net>('clusters/network', { ...base, k: netK, min_corr: minCorr, granularity: gran, agg: f.agg, min_n: minN })
+  const net = useApi<Net>('clusters/network', { ...base, k: netK, min_corr: minCorr, method, granularity: gran, agg: f.agg, min_n: minN })
   const years = f.y1 - f.y0 + 1
   useEffect(() => setRateThr(null), [f.agg])
 
@@ -115,17 +119,19 @@ export default function Clusters() {
       <div className="grid g-2e">
         <div className="card" style={{ opacity: net.loading ? 0.6 : 1 }}>
           <SectionHead title="Clusters with similar trends"
-            sub={<>Linked when {gran}ly counts correlate ≥ {minCorr.toFixed(2)}</>}
+            sub={<>Linked when {gran}ly counts correlate ≥ {minCorr.toFixed(2)} ({METHOD_NAME[method]})</>}
             hint="Click a node · drag to pan · Ctrl/⌘+scroll to zoom"
             info={<>
               <p>Each circle is one of the top {netK} <Term k="snp">SNP clusters</Term> (the same ranking as the bar chart above): size = number of isolates, color = main <Term k="source">source</Term>.</p>
-              <p>A line joins two clusters whose {gran}ly isolate counts rise and fall together (Spearman rank correlation ≥ {minCorr.toFixed(2)}; ranks, so one outbreak spike can't drive the match), e.g. a clinical cluster tracking a food cluster.</p>
+              <p>A line joins two clusters whose {gran}ly isolate counts rise and fall together ({METHOD_NAME[method]} correlation ≥ {minCorr.toFixed(2)}), e.g. a clinical cluster tracking a food cluster.</p>
+              <p><b>Spearman</b> (default) compares the ranks of the counts, so one big outbreak spike can't make two otherwise unrelated curves look alike. <b>Pearson</b> compares the raw counts, so large spikes weigh more.</p>
               <p>Hover over a circle to see its neighbors; click it to see details and add it to the comparison (Ctrl/⌘-click for several).</p>
             </>} />
           <div className="controls">
             <Stepper label="Network size" value={netK} min={10} max={200} step={10} onChange={setNetK} />
             <Slider label="Min. correlation" value={minCorr} min={0.3} max={0.95} step={0.05} onChange={setMinCorr} format={(v) => v.toFixed(2)} />
             <Seg value={gran} onChange={setGran} label="Time step" options={[{ v: 'month', label: 'Month' }, { v: 'year', label: 'Year' }]} />
+            <Seg value={method} onChange={setMethod} label="Correlation" options={[{ v: 'spearman', label: 'Spearman' }, { v: 'pearson', label: 'Pearson' }]} />
           </div>
           {net.data ? <Network data={net.data} selected={selectedClusters} focus={focus} onPick={pick} />
             : <div className="loading">Building network…</div>}
@@ -140,7 +146,7 @@ export default function Clusters() {
               <p>One panel per selected cluster. Each panel has its own y-axis so the shapes of the curves can be compared; the dot and dotted line mark the peak.</p>
               <p>The matrix shows how strongly each pair of curves correlates (1 = identical shape). Click a cluster name for its details (Ctrl/⌘-click for several).</p>
             </>} />
-          <Compare ids={selectedClusters} gran={gran} base={base} show={show} hide={hide} focus={focus}
+          <Compare ids={selectedClusters} gran={gran} method={method} base={base} show={show} hide={hide} focus={focus}
             onFocus={(c, e) => setFocus((old) => pickWith(old, c, e, MAX_CLUSTERS))}
             onRemove={(c) => { pickCluster(c, { ctrlKey: true, metaKey: false, shiftKey: false }); setFocus((old) => old.filter((x) => x !== c)) }} />
         </div>
@@ -340,15 +346,15 @@ function Details({ ids, known, net, years, agg, selected, onPick, onClose }: {
   )
 }
 
-function Compare({ ids, gran, base, show, hide, focus, onFocus, onRemove }: {
-  ids: string[]; gran: 'year' | 'month'; base: ApiParams
+function Compare({ ids, gran, method, base, show, hide, focus, onFocus, onRemove }: {
+  ids: string[]; gran: 'year' | 'month'; method: CorrMethod; base: ApiParams
   show: Show; hide: () => void; focus: string[]; onFocus: Pick; onRemove: (c: string) => void
 }) {
   const dark = useDark()
   const [ref, w0] = useWidth<HTMLDivElement>()
   const [hoverIdx, setHoverIdx] = useState<number | null>(null)
   const { data } = useApi<{ periods: (string | number)[]; series: { cluster: string; values: number[] }[]; corr: (number | null)[][] }>(
-    ids.length ? 'clusters/series' : null, { ...base, ids: ids.join(','), granularity: gran })
+    ids.length ? 'clusters/series' : null, { ...base, ids: ids.join(','), granularity: gran, method })
   const c = useMemo(() => d3.scaleDiverging(divInterpolator(dark)).domain([-1, 0, 1]), [dark])
   if (!ids.length) return <div ref={ref} className="muted" style={{ padding: 24 }}>Select clusters from the bar chart or the network to compare their discovery curves.</div>
   if (!data) return <div ref={ref} className="loading">Loading…</div>
@@ -412,7 +418,7 @@ function Compare({ ids, gran, base, show, hide, focus, onFocus, onRemove }: {
       </div>
       {series.length > 1 && (
         <div style={{ marginTop: 12 }}>
-          <div className="field-label">Correlation of discovery curves (Spearman, 1 = same shape)</div>
+          <div className="field-label">Correlation of discovery curves ({METHOD_NAME[method]}, 1 = same shape)</div>
           <svg width={w0} height={30 + series.length * cell}>
             {series.map((a, i) => (
               <g key={a.cluster}>

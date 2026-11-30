@@ -385,10 +385,10 @@ def _series(ids: list[str], f: F, granularity: str):
 
 
 @app.get("/api/clusters/series")
-def clusters_series(ids: str, f: F = Depends(), granularity: str = "year"):
+def clusters_series(ids: str, f: F = Depends(), granularity: str = "year", method: str = "spearman"):
     id_list = [i for i in ids.split(",") if i][:40]
     periods, mat = _series(id_list, f, granularity)
-    corr = _corr(mat, id_list)
+    corr = _corr(mat, id_list, method)
     return {
         "periods": periods,
         "series": [{"cluster": c, "values": mat[c].astype(int).tolist()} for c in id_list],
@@ -396,28 +396,30 @@ def clusters_series(ids: str, f: F = Depends(), granularity: str = "year"):
     }
 
 
-def _corr(mat: dict, ids: list[str]) -> list[list[Optional[float]]]:
+def _corr(mat: dict, ids: list[str], method: str = "spearman") -> list[list[Optional[float]]]:
     if not ids:
         return []
-    # Spearman rank correlation: Pearson on each series' ranks (ties get their average rank).
-    # Rank-based, so one shared outbreak spike can't make two otherwise unrelated curves
-    # look similar, and curves that rise and fall together at different scales still match.
     m = np.vstack([mat[c] for c in ids]).astype(float)
-    ranks = pd.DataFrame(m).rank(axis=1, method="average").to_numpy()
+    if method != "pearson":
+        # Spearman rank correlation: Pearson on each series' ranks (ties get their average rank).
+        # Rank-based, so one shared outbreak spike can't make two otherwise unrelated curves
+        # look similar, and curves that rise and fall together at different scales still match.
+        m = pd.DataFrame(m).rank(axis=1, method="average").to_numpy()
     with np.errstate(invalid="ignore", divide="ignore"):
-        c = np.corrcoef(ranks)
+        c = np.corrcoef(m)
     c = np.atleast_2d(c)
     return [[None if np.isnan(v) else round(float(v), 3) for v in row] for row in c]
 
 
 @app.get("/api/clusters/network")
 def clusters_network(f: F = Depends(), k: int = 60, min_corr: float = 0.8,
-                     granularity: str = "month", agg: str = "mean", min_n: int = 1):
+                     granularity: str = "month", agg: str = "mean", min_n: int = 1,
+                     method: str = "spearman"):
     """Top-k clusters as nodes; edges join clusters whose discovery time-series correlate."""
     top = _top_clusters(f.key(), min(max(k, 2), 200), agg if agg in AGGS else "mean", min_n)
     ids = [t["cluster"] for t in top]
     _, mat = _series(ids, f, granularity)
-    corr = _corr(mat, ids)
+    corr = _corr(mat, ids, method)
     edges = []
     for a in range(len(ids)):
         for b in range(a + 1, len(ids)):
