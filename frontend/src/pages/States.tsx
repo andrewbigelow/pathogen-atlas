@@ -10,7 +10,7 @@ import type { Pick } from '../store'
 import { USMap, ColorLegend } from '../components/USMap'
 import { useTooltip } from '../components/Tooltip'
 import type { TipContent } from '../components/Tooltip'
-import { DragThreshold, YearOverlay, tidy } from '../components/Chart'
+import { DragThreshold, YearOverlay, AxisTitle, tidy } from '../components/Chart'
 import {
   Slider, Seg, FilterPanel, FilterGroup, NormFields, PathogenField, HostField, ProductField, SourcesField,
   GeneField, MinCountField, YearRange, normUnit, geneText,
@@ -329,19 +329,19 @@ function RankBars({ ranked, thr, setThr, onPick, selected, show, hide, tip, unit
   const rows = [...top, ...extra]
   const rowH = 17
   const gap = extra.length ? 10 : 0
-  const m = { l: 34, r: 48, t: 22, b: 4 }
+  const m = { l: 34, r: 48, t: 38, b: 4 }
   const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.rate ?? 0) || 1]).nice().range([m.l, w - m.r])
   const yOf = (i: number) => m.t + i * rowH + (i >= top.length ? gap : 0)
   const bottom = yOf(rows.length)
   return (
     <div ref={ref}>
-      <div className="field-label">Top 25 states{extra.length ? ' + selected' : ''}</div>
-      <div className="axis-cap">Axis: {unit}</div>
+      <div className="field-label" style={{ marginBottom: 4 }}>Top 25 states{extra.length ? ' + selected' : ''}</div>
       <svg width={w} height={bottom + m.b}>
         {x.ticks(4).map((t) => (
           <g key={t} className="grid"><line x1={x(t)} x2={x(t)} y1={m.t - 4} y2={bottom} />
-            <text x={x(t)} y={10} textAnchor="middle">{fmtRate(t)}</text></g>
+            <text x={x(t)} y={m.t - 12} textAnchor="middle">{fmtRate(t)}</text></g>
         ))}
+        <AxisTitle x={(m.l + w - m.r) / 2} y={11}>{unit} →</AxisTitle>
         {rows.map((r, i) => {
           const above = (r.rate ?? 0) >= thr
           const sel = selected.includes(r.state)
@@ -372,8 +372,8 @@ function FocusLines({ rows, thr, setThr, states, dark, unit, isDefault, pick, sh
   const [scale, setScale] = useState<'linear' | 'log'>('linear')
   const [hoverYear, setHoverYear] = useState<number | null>(null)
   const [focus, setFocus] = useState<string | null>(null)
-  const h = 320
-  const m = { l: 48, r: 46, t: 16, b: 24 }
+  const h = 336
+  const m = { l: 64, r: 46, t: 16, b: 40 }
   const colors = magmaSeries(states.length, dark)
   const series = states.map((s, i) => ({
     state: s, color: colors[i],
@@ -385,7 +385,6 @@ function FocusLines({ rows, thr, setThr, states, dark, unit, isDefault, pick, sh
     <div className="controls" style={{ justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 6 }}>
       <div>
         <div className="field-label">By year · {isDefault ? 'top 3 states (select states to compare)' : 'selected states'}</div>
-        <div className="axis-cap">Axis: {unit}</div>
         <div className="legend" style={{ marginTop: 6 }}>
           {series.map((d) => {
             const above = d.pts.filter((p) => (p.rate ?? 0) >= thr).length
@@ -432,7 +431,9 @@ function FocusLines({ rows, thr, setThr, states, dark, unit, isDefault, pick, sh
           <g key={t} className="grid"><line x1={m.l} x2={w - m.r} y1={y(t)} y2={y(t)} />
             <text x={m.l - 6} y={y(t) + 4} textAnchor="end">{fmtRate(t)}</text></g>
         ))}
-        {years.map((yr) => <text key={yr} x={x(yr)} y={h - 6} textAnchor="middle">{years.length > 14 && yr % 2 ? '' : yr}</text>)}
+        {years.map((yr) => <text key={yr} x={x(yr)} y={h - m.b + 16} textAnchor="middle">{(years.length > 14 || (w - m.l - m.r) / years.length < 34) && yr % 2 ? '' : yr}</text>)}
+        <AxisTitle x={(m.l + w - m.r) / 2} y={h - 4}>Collection year</AxisTitle>
+        <AxisTitle rotate x={13} y={(m.t + h - m.b) / 2}>{unit[0].toUpperCase() + unit.slice(1)}{scale === 'log' ? ' (log)' : ''}</AxisTitle>
         {series.map((d) => (
           <g key={d.state} opacity={dim(d.state)}>
             <path d={line(d.pts) ?? ''} fill="none" stroke={d.color} strokeWidth={focus === d.state ? 3 : 2} strokeLinejoin="round" />
@@ -484,7 +485,7 @@ function PrevDots({ rows, show, hide, tip, selected, onPick, pooled, gene }: {
   const extra = rows.filter((r, i) => i >= 25 && selected.includes(r.state))
   const list = [...top, ...extra]
   const rh = 17
-  const m = { l: 34, r: 16, t: 18 }
+  const m = { l: 34, r: 16, t: 34 }
   const yOf = (i: number) => m.t + i * rh + (i >= top.length ? 10 : 0)
   const ci = list.map((r) => wilson(r.n_gene, r.n))
   // Dot plot with intervals: points, not bars, so the axis may start above zero.
@@ -497,13 +498,13 @@ function PrevDots({ rows, show, hide, tip, selected, onPick, pooled, gene }: {
     .nice().range([m.l, w - m.r])
   return (
     <div ref={ref}>
-      <div className="field-label">Top 25 states{extra.length ? ' + selected' : ''}</div>
-      <div className="axis-cap">Axis: % of isolates carrying {gene}{pooled ? ' · gray line = 95% confidence interval' : ''}</div>
+      <div className="field-label" style={{ marginBottom: 4 }}>Top 25 states{extra.length ? ' + selected' : ''}{pooled ? ' · gray line = 95% confidence interval' : ''}</div>
       <svg width={w} height={yOf(list.length) + 4}>
         {x.ticks(5).map((t) => (
           <g key={t} className="grid"><line x1={x(t)} x2={x(t)} y1={m.t - 4} y2={yOf(list.length)} />
-            <text x={x(t)} y={10} textAnchor="middle">{d3.format('.0%')(t)}</text></g>
+            <text x={x(t)} y={m.t - 8} textAnchor="middle">{d3.format('.0%')(t)}</text></g>
         ))}
+        <AxisTitle x={(m.l + w - m.r) / 2} y={11}>% of isolates carrying {gene} →</AxisTitle>
         {list.map((r, i) => {
           const sel = selected.includes(r.state)
           return (
@@ -526,8 +527,8 @@ function Trend({ trend, rows, states, gene, dark, show, hide }: {
 }) {
   const [ref, w] = useWidth<HTMLDivElement>()
   const [hoverYear, setHoverYear] = useState<number | null>(null)
-  const h = 300
-  const m = { l: 44, r: 40, t: 16, b: 22 }
+  const h = 316
+  const m = { l: 60, r: 40, t: 16, b: 38 }
   const nat = trend.filter((t) => t.n > 0).map((t) => ({ year: t.year, n: t.n, n_gene: t.n_gene, p: t.n_gene / t.n }))
   const colors = magmaSeries(states.length, dark)
   const series = [
@@ -554,7 +555,6 @@ function Trend({ trend, rows, states, gene, dark, show, hide }: {
   return (
     <div ref={ref}>
       <div className="field-label">By year · {states.length ? 'selected states vs national' : 'national (select states to compare)'}</div>
-      <div className="axis-cap">Axis: % of isolates carrying {gene}</div>
       <div className="legend" style={{ margin: '6px 0' }}>
         {series.map((s) => (
           <span key={s.key} className="key">
@@ -566,7 +566,9 @@ function Trend({ trend, rows, states, gene, dark, show, hide }: {
       <svg width={w} height={h} onMouseLeave={() => { setHoverYear(null); hide() }}>
         {y.ticks(4).map((t) => (<g key={t} className="grid"><line x1={m.l} x2={w - m.r} y1={y(t)} y2={y(t)} />
           <text x={m.l - 6} y={y(t) + 4} textAnchor="end">{d3.format('.0%')(t)}</text></g>))}
-        {years.map((yr) => <text key={yr} x={x(yr)} y={h - 6} textAnchor="middle">{years.length > 14 && yr % 2 ? '' : yr}</text>)}
+        {years.map((yr) => <text key={yr} x={x(yr)} y={h - m.b + 16} textAnchor="middle">{(years.length > 14 || (w - m.l - m.r) / years.length < 34) && yr % 2 ? '' : yr}</text>)}
+        <AxisTitle x={(m.l + w - m.r) / 2} y={h - 4}>Collection year</AxisTitle>
+        <AxisTitle rotate x={13} y={(m.t + h - m.b) / 2}>% of isolates with {gene}</AxisTitle>
         {series.map((s) => (
           <g key={s.key}>
             <path d={d3.line<{ year: number; p: number }>().x((d) => x(d.year)).y((d) => y(d.p))(s.pts) ?? ''}
@@ -605,7 +607,7 @@ function Scatter({ rows, dThr, show, hide, tip, selected, onPick, gene, xLabel }
 }) {
   const [ref, w] = useWidth<HTMLDivElement>()
   const h = 380
-  const m = { l: 48, r: 20, t: 16, b: 40 }
+  const m = { l: 54, r: 20, t: 16, b: 40 }
   if (rows.length < 3) return <div ref={ref} className="muted">Not enough states with data.</div>
   // Fit both axes to the plotted values (with a little padding) so the dots spread across the plot
   // instead of pooling in a corner of a domain rounded out to whole decades / starting at 0.
@@ -628,8 +630,8 @@ function Scatter({ rows, dThr, show, hide, tip, selected, onPick, gene, xLabel }
           <text x={m.l - 6} y={y(t) + 4} textAnchor="end">{pctFmt(t)}</text></g>))}
         {xTicks.map((t) => (<g key={t} className="grid"><line x1={x(t)} x2={x(t)} y1={m.t} y2={h - m.b} />
           <text x={x(t)} y={h - m.b + 14} textAnchor="middle">{fmtRate(t)}</text></g>))}
-        <text x={(m.l + w - m.r) / 2} y={h - 4} textAnchor="middle">{xLabel}</text>
-        <text transform={`translate(12,${(m.t + h - m.b) / 2}) rotate(-90)`} textAnchor="middle">% of isolates with {gene} →</text>
+        <AxisTitle x={(m.l + w - m.r) / 2} y={h - 4}>{xLabel}</AxisTitle>
+        <AxisTitle rotate x={13} y={(m.t + h - m.b) / 2}>% of isolates with {gene} →</AxisTitle>
         {sorted.map((r) => {
           const flag = Math.abs(r.d!) >= dThr
           const sel = selected.includes(r.state)

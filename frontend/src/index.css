@@ -422,3 +422,6 @@ button.coverage:hover { border-color: var(--border); background: var(--surface-2
 .view-tabs .vt small { font-size: 11px; color: var(--text-muted); }
 .view-tabs .vt[aria-selected='true'] { border-color: var(--accent); background: var(--accent-soft); color: var(--text-primary); font-weight: 600; }
 .axis-cap { font-size: 11px; color: var(--text-muted); margin: 2px 0 4px; }
+svg text.axis-title { font-size: 11.5px; font-weight: 600; fill: var(--text-primary); opacity: .8; }
+.vaxis-wrap { display: flex; align-items: stretch; }
+.vaxis { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11.5px; font-weight: 600; color: var(--text-primary); opacity: .8; text-align: center; padding-left: 2px; }

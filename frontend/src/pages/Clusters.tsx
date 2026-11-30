@@ -8,7 +8,7 @@ import { useSection, useStore, MAX_CLUSTERS } from '../store'
 import type { Pick } from '../store'
 import { useTooltip } from '../components/Tooltip'
 import type { TipContent } from '../components/Tooltip'
-import { DragThreshold, HoverRule, tidy } from '../components/Chart'
+import { DragThreshold, HoverRule, AxisTitle, tidy } from '../components/Chart'
 import {
   Seg, Slider, Stepper, FilterPanel, FilterGroup, PathogenField, HostField, ProductField, SourcesField, GeneField, StateMultiSelect,
   YearRange, geneText, MinCountField,
@@ -169,14 +169,16 @@ function ClusterBars({ rows, thr, setThr, years, agg, show, hide, selected, onPi
   // Left margin sized to the longest label actually on screen (~6.4px per character
   // at 13px Inter) so full serovar + PDS accession fits without clipping.
   const longest = sorted.reduce((n, c) => Math.max(n, label(c).length), 0)
-  const m = { l: Math.max(140, Math.min(Math.ceil(longest * 6.4) + 16, w * 0.42)), r: 60, t: 22 }
+  const m = { l: Math.max(140, Math.min(Math.ceil(longest * 6.4) + 16, w * 0.42)), r: 60, t: 38 }
   const x = d3.scaleLinear().domain([0, d3.max(sorted, (r) => r.rate) || 1]).nice().range([m.l, w - m.r])
   const bottom = m.t + sorted.length * rh
   return (
     <div ref={ref}>
       <svg width={w} height={bottom + 4}>
         {x.ticks(6).map((t) => (<g key={t} className="grid"><line x1={x(t)} x2={x(t)} y1={m.t - 4} y2={bottom} />
-          <text x={x(t)} y={10} textAnchor="middle">{fmtRate(t)}</text></g>))}
+          <text x={x(t)} y={m.t - 12} textAnchor="middle">{fmtRate(t)}</text></g>))}
+        <AxisTitle x={(m.l + w - m.r) / 2} y={11}>{rateLabel(agg)} →</AxisTitle>
+        <AxisTitle x={m.l - 8} y={11} anchor="end">Serovar · cluster</AxisTitle>
         {sorted.map((c, i) => {
           const a = c.rate >= thr
           const sel = selected.includes(c.cluster)
@@ -351,7 +353,7 @@ function Compare({ ids, gran, base, show, hide, focus, onFocus, onRemove }: {
   if (!ids.length) return <div ref={ref} className="muted" style={{ padding: 24 }}>Select clusters from the bar chart or the network to compare their discovery curves.</div>
   if (!data) return <div ref={ref} className="loading">Loading…</div>
   const series = data.series.filter((s) => ids.includes(s.cluster))
-  const gutter = 40
+  const gutter = 58
   const w = w0 - gutter
   const ph = 62
   const m = { l: 36, r: 8, t: 18, b: 6 }
@@ -368,6 +370,9 @@ function Compare({ ids, gran, base, show, hide, focus, onFocus, onRemove }: {
   }
   return (
     <div ref={ref} onMouseLeave={() => { setHoverIdx(null); hide() }}>
+      <div className="vaxis-wrap">
+      <div className="vaxis">Isolates per {gran}</div>
+      <div style={{ flex: 1, minWidth: 0 }}>
       {series.map((s) => {
         const max = d3.max(s.values) || 1
         const y = d3.scaleLinear().domain([0, max]).range([ph - m.b, m.t])
@@ -399,12 +404,15 @@ function Compare({ ids, gran, base, show, hide, focus, onFocus, onRemove }: {
           </div>
         )
       })}
-      <svg width={w} height={18}>
+      <svg width={w} height={34}>
         {x.ticks(6).map((t) => <text key={+t} x={x(t)} y={12} textAnchor="middle">{d3.timeFormat('%Y')(t)}</text>)}
+        <AxisTitle x={(m.l + w - m.r) / 2} y={30}>Collection {gran === 'month' ? 'date' : 'year'}</AxisTitle>
       </svg>
+      </div>
+      </div>
       {series.length > 1 && (
         <div style={{ marginTop: 12 }}>
-          <div className="field-label">Correlation of discovery curves</div>
+          <div className="field-label">Correlation of discovery curves (Spearman, 1 = same shape)</div>
           <svg width={w0} height={30 + series.length * cell}>
             {series.map((a, i) => (
               <g key={a.cluster}>

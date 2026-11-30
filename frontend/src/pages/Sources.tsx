@@ -7,7 +7,7 @@ import { useSection } from '../store'
 import { USMap, ColorLegend } from '../components/USMap'
 import { useTooltip } from '../components/Tooltip'
 import type { TipContent } from '../components/Tooltip'
-import { YearOverlay } from '../components/Chart'
+import { YearOverlay, AxisTitle } from '../components/Chart'
 import {
   Seg, FilterPanel, FilterGroup, GeneField, geneText, PathogenField, HostField, ProductField, SourcesField, MinCountField, YearRange,
 } from '../components/Controls'
@@ -128,7 +128,7 @@ function SourceLines({ data, mode, sources, minN, gene, show, hide }: {
   const [ref, w] = useWidth<HTMLDivElement>()
   const [hoverYear, setHoverYear] = useState<number | null>(null)
   const h = 320
-  const m = { l: 48, r: 92, t: 12, b: 24 }
+  const m = { l: 64, r: 92, t: 12, b: 40 }
   const years = Array.from(new Set(data.by_year.map((d) => d.year))).sort((a, b) => a - b)
   const num = useMemo(() => { const mp = new Map(data.by_year.map((d) => [`${d.year}|${d.source}`, d.n])); return (y: number, s: string) => mp.get(`${y}|${s}`) ?? 0 }, [data])
   const den = useMemo(() => { const mp = new Map(data.denominator.map((d) => [`${d.year}|${d.source}`, d.n])); return (y: number, s: string) => mp.get(`${y}|${s}`) ?? 0 }, [data])
@@ -151,16 +151,17 @@ function SourceLines({ data, mode, sources, minN, gene, show, hide }: {
   const ends = series.map((d) => { const last = [...d.pts].reverse().find((p) => p.v != null); return { d, last } }).filter((e) => e.last)
   const endY = ends.map((e) => y(e.last!.v!))
   const labelY = dodgeLabels(endY, 13, m.t + 4, h - m.b)
-  const measure = mode === 'rel' ? 'share of carriers in the selected sources' : mode === 'share' ? 'share of all carriers'
-    : mode === 'count' ? 'carriers' : `% of each source's isolates carrying ${gene}`
+  const measure = mode === 'rel' ? '% of carriers in the selected sources' : mode === 'share' ? '% of all carriers'
+    : mode === 'count' ? `Isolates carrying ${gene}` : `% of each source's isolates carrying ${gene}`
 
   return (
     <div ref={ref}>
-      <div className="field-label" style={{ marginBottom: 4 }}>{measure} by year</div>
       <svg width={w} height={h} onMouseLeave={() => { setHoverYear(null); hide() }}>
         {y.ticks(5).map((t) => (<g key={t} className="grid"><line x1={m.l} x2={w - m.r} y1={y(t)} y2={y(t)} />
           <text x={m.l - 6} y={y(t) + 4} textAnchor="end">{fmt(t)}</text></g>))}
-        {years.map((yr) => <text key={yr} x={x(yr)} y={h - 6} textAnchor="middle">{years.length > 14 && yr % 2 ? '' : `'${String(yr).slice(2)}`}</text>)}
+        {years.map((yr) => <text key={yr} x={x(yr)} y={h - m.b + 16} textAnchor="middle">{(years.length > 14 || (w - m.l - m.r) / years.length < 34) && yr % 2 ? '' : `'${String(yr).slice(2)}`}</text>)}
+        <AxisTitle x={(m.l + w - m.r) / 2} y={h - 4}>Collection year</AxisTitle>
+        <AxisTitle rotate x={13} y={(m.t + h - m.b) / 2}>{measure}</AxisTitle>
         {series.map((d) => (
           <g key={d.s}>
             <path d={line(d.pts) ?? ''} fill="none" stroke={SOURCE_VAR[d.s]} strokeWidth={2.5} strokeLinejoin="round" />

@@ -58,3 +58,12 @@ export function HoverRule({ x, top, bottom }: { x: number; top: number; bottom: 
 
 /** Round to 3 significant figures for a tidy threshold readout. */
 export const tidy = (v: number) => (v > 0 ? +v.toPrecision(3) : 0)
+
+/** Axis title drawn on the chart itself. `rotate` = vertical title for a y-axis, centred on (x, y). */
+export function AxisTitle({ x, y, rotate = false, anchor = 'middle', children }: {
+  x: number; y: number; rotate?: boolean; anchor?: 'start' | 'middle' | 'end'; children: React.ReactNode
+}) {
+  return rotate
+    ? <text className="axis-title" transform={`translate(${x},${y}) rotate(-90)`} textAnchor="middle">{children}</text>
+    : <text className="axis-title" x={x} y={y} textAnchor={anchor}>{children}</text>
+}
