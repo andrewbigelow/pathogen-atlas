@@ -119,7 +119,7 @@ export default function Clusters() {
             hint="Click a node · drag to pan · Ctrl/⌘+scroll to zoom"
             info={<>
               <p>Each circle is one of the top {netK} <Term k="snp">SNP clusters</Term> (the same ranking as the bar chart above): size = number of isolates, color = main <Term k="source">source</Term>.</p>
-              <p>A line joins two clusters whose {gran}ly isolate counts rise and fall together (Pearson correlation ≥ {minCorr.toFixed(2)}), e.g. a clinical cluster tracking a food cluster.</p>
+              <p>A line joins two clusters whose {gran}ly isolate counts rise and fall together (Spearman rank correlation ≥ {minCorr.toFixed(2)}; ranks, so one outbreak spike can't drive the match), e.g. a clinical cluster tracking a food cluster.</p>
               <p>Hover over a circle to see its neighbors; click it to see details and add it to the comparison (Ctrl/⌘-click for several).</p>
             </>} />
           <div className="controls">

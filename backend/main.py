@@ -8,6 +8,7 @@ from typing import Optional
 
 import duckdb
 import numpy as np
+import pandas as pd
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -398,9 +399,13 @@ def clusters_series(ids: str, f: F = Depends(), granularity: str = "year"):
 def _corr(mat: dict, ids: list[str]) -> list[list[Optional[float]]]:
     if not ids:
         return []
-    m = np.vstack([mat[c] for c in ids])
+    # Spearman rank correlation: Pearson on each series' ranks (ties get their average rank).
+    # Rank-based, so one shared outbreak spike can't make two otherwise unrelated curves
+    # look similar, and curves that rise and fall together at different scales still match.
+    m = np.vstack([mat[c] for c in ids]).astype(float)
+    ranks = pd.DataFrame(m).rank(axis=1, method="average").to_numpy()
     with np.errstate(invalid="ignore", divide="ignore"):
-        c = np.corrcoef(m)
+        c = np.corrcoef(ranks)
     c = np.atleast_2d(c)
     return [[None if np.isnan(v) else round(float(v), 3) for v in row] for row in c]
 
