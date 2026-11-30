@@ -96,7 +96,7 @@ export function FilterPanel({ children, note }: { children: ReactNode; note?: Re
     <div className="card filter-card">
       <div className="filter-groups">{children}</div>
       <div className="filter-foot">
-        <span className="muted small">{note ?? 'These filters apply to this page only.'}</span>
+        <span className="muted small">{note ?? 'Filters apply to every chart on this page (not to other pages).'}</span>
         <button className="linklike" onClick={reset}>Reset filters</button>
       </div>
     </div>

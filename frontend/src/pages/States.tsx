@@ -12,9 +12,10 @@ import { useTooltip } from '../components/Tooltip'
 import type { TipContent } from '../components/Tooltip'
 import { DragThreshold, YearOverlay, tidy } from '../components/Chart'
 import {
-  Slider, Seg, Select, FilterPanel, FilterGroup, NormFields, PathogenField, HostField, ProductField, SourcesField,
+  Slider, Seg, FilterPanel, FilterGroup, NormFields, PathogenField, HostField, ProductField, SourcesField,
   GeneField, MinCountField, YearRange, normUnit, geneText,
 } from '../components/Controls'
+import { SectionHead, HowTo, Term } from '../components/Help'
 
 interface Resp { gene: string; rows: PrevRow[]; trend: { year: number; n: number; n_gene: number }[] }
 type Show = (e: React.MouseEvent, c: TipContent) => void
@@ -25,10 +26,10 @@ interface Row {
   yearsAbove: number[]; d: number | null
 }
 
-const COLOR_BY: { v: ColorBy; label: string }[] = [
-  { v: 'rate', label: 'Detection rate' },
-  { v: 'prev', label: 'AMR gene prevalence' },
-  { v: 'disc', label: 'Discrepancy' },
+const COLOR_BY: { v: ColorBy; label: string; note: string }[] = [
+  { v: 'rate', label: 'Detection rate', note: 'isolates relative to farm output' },
+  { v: 'prev', label: 'AMR gene prevalence', note: '% of isolates carrying the gene' },
+  { v: 'disc', label: 'Discrepancy', note: 'where the two disagree' },
 ]
 const discColor = (d: number | null | undefined, thr: number) =>
   d == null ? 'var(--nodata)' : d >= thr ? 'var(--div-pos)' : d <= -thr ? 'var(--div-neg)' : 'var(--src-unknown)'
@@ -81,9 +82,10 @@ export default function States() {
   const ranked = rows.filter((s) => s.ok && s.rate != null).sort((a, b) => (b.rate ?? 0) - (a.rate ?? 0))
 
   const filters = (
-    <FilterPanel note="These filters apply to the State surveillance page only. Clinical isolates rarely report a state, so this page uses food and environmental isolates.">
+    <FilterPanel note="Filters apply to every chart on this page (not to other pages). Clinical isolates rarely report a state, so this page uses food and environmental isolates.">
       <FilterGroup label="Isolates"><PathogenField /><SourcesField /><HostField /><ProductField /></FilterGroup>
       <FilterGroup label="AMR"><GeneField /></FilterGroup>
+      <FilterGroup label="Time"><YearRange /></FilterGroup>
       <FilterGroup label="Measure">
         <NormFields />
         <MinCountField value={minN} onChange={setMinN} label="Min. isolates per state" options={[1, 5, 10, 25, 50, 100, 250, 500]} />
@@ -94,7 +96,6 @@ export default function States() {
 
   const gene = geneText(f.gene)
   const rateLabel = `${aggWord(f.agg)} ${unitShort}`
-  const prevLabel = `${aggWord(f.agg)} share with ${gene}`
   const flagged = new Set(ranked.filter((r) => (r.rate ?? 0) >= thr).map((r) => r.state))
   const discRows = rows.filter((r) => r.d != null)
 
@@ -132,43 +133,46 @@ export default function States() {
     }
   }
   const lineStates = selectedStates.length ? selectedStates : ranked.slice(0, 3).map((r) => r.state)
-  const colorLink = (v: ColorBy) => colorBy === v
-    ? <span className="map-tag">Shown on map</span>
-    : <button className="linklike" onClick={() => { setColorBy(v); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Colour map by this ↑</button>
+  const sourcesTxt = f.sources.map((s) => s.toLowerCase()).join(' + ')
+  const view = colorBy
+  const nFlagged = discRows.filter((d) => Math.abs(d.d!) >= dThr).length
 
   return (
     <div className="grid" style={{ opacity: loading ? 0.6 : 1 }}>
+      <HowTo id="states">
+        <ol>
+          <li>Set the filters above. They apply to every chart on this page.</li>
+          <li><b>Click a state</b> on the map, a bar or a dot to select it. <b>Ctrl/⌘-click</b> adds or removes more states. Selected states appear in the table and are highlighted in every chart.</li>
+          <li>Use the three views under the map to switch between <Term k="detection">detection rate</Term>, <Term k="prevalence">AMR gene prevalence</Term> and <Term k="discrepancy">discrepancy</Term>. The map colours change with the view.</li>
+        </ol>
+      </HowTo>
       {filters}
 
       <div className="card">
         <div className="grid g-2e">
           <div>
-            <div className="controls" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
-              <div>
-                <h2>States of interest</h2>
-                <p className="sub" style={{ margin: 0 }}>Click a state to select it · Ctrl/⌘-click to add or remove. The selection drives every section below.</p>
-              </div>
-              <Select id="colorby" label="Colour map by" value={colorBy} onChange={(v) => setColorBy(v as ColorBy)} options={COLOR_BY} />
-            </div>
+            <SectionHead title="State map" hint="Click a state · Ctrl/⌘-click to add"
+              sub={<>Coloured by {COLOR_BY.find((c) => c.v === view)!.label.toLowerCase()} · {f.y0}–{f.y1}</>}
+              info={<>
+                <p>Each state is coloured by the measure of the view selected below. Hover a state for its numbers.</p>
+                <p>Hatched states have fewer than {minN} <Term k="isolate">isolates</Term> and are not ranked. Grey states have no data.</p>
+              </>} />
             <USMap
               value={mapValue}
               color={mapColor}
-              flagged={colorBy === 'rate' ? flagged : undefined}
+              flagged={view === 'rate' ? flagged : undefined}
               selected={selectedStates}
               insufficient={(a) => { const s = byState.get(a); return !!s && s.n > 0 && !s.ok }}
               onClick={(a, e) => pickState(a, e)}
               showTip={show} hideTip={hide} tip={tip}
             />
             <div className="legend" style={{ marginTop: 4 }}>
-              {colorBy === 'rate' && <>
+              {view === 'rate' && <>
                 <ColorLegend log scale={rateColor} label={`${rateLabel} (log)`} format={fmtRate} marker={{ value: thr, label: 'threshold' }} />
-                <span className="key" title="States whose detection rate is at or above the threshold are outlined on the map.">
-                  <span className="sw" style={{ border: '2px solid var(--flag)' }} />
-                  outlined = at or above threshold ({fmtRate(thr)})
-                </span>
+                <span className="key"><span className="sw" style={{ border: '2px solid var(--flag)' }} />outlined = ≥ threshold ({fmtRate(thr)})</span>
               </>}
-              {colorBy === 'prev' && <ColorLegend scale={prevColor} label={prevLabel} format={d3.format('.0%')} />}
-              {colorBy === 'disc' && <DiscLegend thr={dThr} />}
+              {view === 'prev' && <ColorLegend scale={prevColor} label={`% of isolates with ${gene}`} format={d3.format('.0%')} />}
+              {view === 'disc' && <DiscLegend thr={dThr} />}
               <span className="key"><svg width={12} height={12}><rect width={12} height={12} fill="url(#hatch)" /></svg>fewer than {minN}</span>
               <span className="key"><span className="sw" style={{ background: 'var(--nodata)' }} />no data</span>
             </div>
@@ -180,68 +184,78 @@ export default function States() {
       </div>
 
       <div className="card">
-        <div className="section-head">
-          <h2>Where and when is detection high relative to {f.norm === 'none' ? 'other states' : 'agricultural output'}?</h2>
-          {colorLink('rate')}
+        <div className="view-tabs" role="tablist" aria-label="View">
+          <span className="field-label" style={{ marginRight: 4 }}>View</span>
+          {COLOR_BY.map((c) => (
+            <button key={c.v} role="tab" className="vt" aria-selected={view === c.v} onClick={() => setColorBy(c.v)}>
+              {c.label}<small>{c.note}</small>
+            </button>
+          ))}
+          <span className="muted small" style={{ marginLeft: 'auto' }}>The map above follows the selected view.</span>
         </div>
-        <p className="sub">
-          {rateLabel}, {f.y0}–{f.y1}{f.agg !== 'sum' && ' (one value per year, then combined)'}. Drag the threshold line (or its handle) on
-          either chart. <b>{flagged.size}</b> of {ranked.length} states are at or above {fmtRate(thr)}.
-        </p>
-        <div className="grid g-2e">
-          <RankBars ranked={ranked} thr={thr} setThr={setThreshold} onPick={pickState} selected={selectedStates} show={show} hide={hide} tip={tip} />
-          <FocusLines rows={data.rows} thr={thr} setThr={setThreshold} states={lineStates} dark={dark} unit={unitShort}
-            isDefault={!selectedStates.length} pick={pickState} show={show} hide={hide} />
-        </div>
-      </div>
 
-      <div className="card">
-        <div className="section-head">
-          <h2>Which states have the highest share of isolates carrying <i>{gene}</i>?</h2>
-          {colorLink('prev')}
-        </div>
-        <p className="sub">
-          {aggWord(f.agg)} share of {f.sources.join(' + ').toLowerCase()} isolates with {gene}, {f.y0}–{f.y1}
-          {f.agg === 'sum' ? ' (all years pooled)' : ' (share computed per year, then combined)'}.
-        </p>
-        <div className="grid g-2e">
-          <PrevDots rows={rows.filter((r) => r.ok && r.prevalence != null).sort((a, b) => (b.prevalence ?? 0) - (a.prevalence ?? 0))}
-            show={show} hide={hide} tip={tip} selected={selectedStates} onPick={pickState} pooled={f.agg === 'sum'} />
-          <Trend trend={data.trend} rows={data.rows} states={selectedStates} gene={gene} dark={dark} show={show} hide={hide} />
-        </div>
-      </div>
-
-      <div className="card">
-        <div className="section-head">
-          <h2>Where does resistance prevalence diverge from detection rate?</h2>
-          {colorLink('disc')}
-        </div>
-        <div className="controls" style={{ justifyContent: 'space-between' }}>
-          <p className="sub" style={{ margin: 0, maxWidth: 720 }}>
-            Each dot is a state. x = {rateLabel.toLowerCase()} (log), y = {prevLabel.toLowerCase()}.
-            Discrepancy = percentile rank of prevalence − percentile rank of detection rate. States beyond ±{dThr.toFixed(2)} are coloured and labelled.
-          </p>
-          <Slider label="Discrepancy threshold" value={dThr} min={0} max={1} step={0.05} onChange={setDThr} format={(v) => '±' + v.toFixed(2)} />
-        </div>
-        <div className="grid g-2">
-          <Scatter rows={discRows} dThr={dThr} show={show} hide={hide} tip={tip} selected={selectedStates} onPick={pickState}
-            gene={gene} xLabel={`${rateLabel} (log scale) →`} />
-          <div>
-            <div className="field-label" style={{ marginBottom: 6 }}>Flagged states ({discRows.filter((d) => Math.abs(d.d!) >= dThr).length})</div>
-            <table className="data">
-              <thead><tr><th>State</th><th>Prevalence</th><th>Rate</th><th>Discrepancy</th></tr></thead>
-              <tbody>
-                {discRows.filter((d) => Math.abs(d.d!) >= dThr).sort((a, b) => b.d! - a.d!).map((d) => (
-                  <tr key={d.state} className={selectedStates.includes(d.state) ? 'sel' : ''} onClick={(e) => pickState(d.state, e)}>
-                    <td>{STATE_NAMES[d.state]}</td><td>{fmtPct(d.prevalence)}</td><td>{fmtRate(d.rate)}</td>
-                    <td><DiscCell d={d.d!} /></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="muted small">▲ resistance more common than the state's detection rate would rank it. ▼ high detection but low prevalence.</p>
+        {view === 'rate' && <>
+          <SectionHead title="Detection rate by state"
+            sub={<>{rateLabel} · <b>{flagged.size}</b> of {ranked.length} states ≥ threshold {fmtRate(thr)}</>}
+            hint="Drag the threshold line · click a bar to select"
+            info={<>
+              <p><Term k="detection">Detection rate</Term> = {normUnit(f, meta)}, {f.y0}–{f.y1}.</p>
+              <p>{f.agg === 'sum' ? 'All years are pooled.' : `Computed per year, then combined by ${f.agg}.`} Drag the dashed <Term k="threshold">threshold</Term> line on either chart; states and years at or above it are highlighted.</p>
+              <p>Left: top 25 states plus any selected. Right: the rate by year for the selected states (top 3 if none are selected).</p>
+            </>} />
+          <div className="grid g-2e">
+            <RankBars ranked={ranked} thr={thr} setThr={setThreshold} onPick={pickState} selected={selectedStates} show={show} hide={hide} tip={tip} unit={rateLabel} />
+            <FocusLines rows={data.rows} thr={thr} setThr={setThreshold} states={lineStates} dark={dark} unit={unitShort}
+              isDefault={!selectedStates.length} pick={pickState} show={show} hide={hide} />
           </div>
-        </div>
+        </>}
+
+        {view === 'prev' && <>
+          <SectionHead title={<><i>{gene}</i>&nbsp;prevalence by state</>}
+            sub={<>% of {sourcesTxt} isolates carrying {gene}, {f.y0}–{f.y1}</>}
+            hint="Click a row to select · hover for numbers"
+            info={<>
+              <p><Term k="prevalence">Prevalence</Term> = share of isolates carrying the selected <Term k="amr">AMR gene</Term>(s).</p>
+              <p>{f.agg === 'sum' ? 'All years are pooled; the grey line is the 95% confidence interval (wider = fewer isolates).' : `Computed per year, then combined by ${f.agg}.`}</p>
+              <p>Right: prevalence by year for the selected states against the national line (dashed). A state's point needs ≥ 5 isolates that year.</p>
+            </>} />
+          <div className="grid g-2e">
+            <PrevDots rows={rows.filter((r) => r.ok && r.prevalence != null).sort((a, b) => (b.prevalence ?? 0) - (a.prevalence ?? 0))}
+              show={show} hide={hide} tip={tip} selected={selectedStates} onPick={pickState} pooled={f.agg === 'sum'} gene={gene} />
+            <Trend trend={data.trend} rows={data.rows} states={selectedStates} gene={gene} dark={dark} show={show} hide={hide} />
+          </div>
+        </>}
+
+        {view === 'disc' && <>
+          <SectionHead title="Prevalence vs. detection"
+            sub={<><b>{nFlagged}</b> states beyond ±{dThr.toFixed(2)}: red = more resistance than expected, blue = less</>}
+            hint="Click a dot or row to select"
+            right={<Slider label="Discrepancy threshold" value={dThr} min={0} max={1} step={0.05} onChange={setDThr} format={(v) => '±' + v.toFixed(2)} />}
+            info={<>
+              <p>Each dot is a state: across = <Term k="detection">detection rate</Term> (log scale), up = <Term k="prevalence">prevalence</Term> of {gene}.</p>
+              <p><Term k="discrepancy">Discrepancy</Term> = prevalence rank − detection rank, from −1 to +1. With a threshold of ±{dThr.toFixed(2)}, a state is flagged when its two ranks differ by at least {Math.round(dThr * 100)} percentile points.</p>
+              <p>Red (▲): resistance is more common than the state's detection rate would suggest. Blue (▼): high detection but low resistance.</p>
+            </>} />
+          <div className="grid g-2">
+            <Scatter rows={discRows} dThr={dThr} show={show} hide={hide} tip={tip} selected={selectedStates} onPick={pickState}
+              gene={gene} xLabel={`${rateLabel} (log scale) →`} />
+            <div>
+              <div className="field-label" style={{ marginBottom: 6 }}>Flagged states ({nFlagged})</div>
+              <table className="data">
+                <thead><tr><th>State</th><th>Prevalence</th><th>Rate</th><th><Term k="discrepancy">Discrepancy</Term></th></tr></thead>
+                <tbody>
+                  {discRows.filter((d) => Math.abs(d.d!) >= dThr).sort((a, b) => b.d! - a.d!).map((d) => (
+                    <tr key={d.state} className={selectedStates.includes(d.state) ? 'sel' : ''} onClick={(e) => pickState(d.state, e)}>
+                      <td>{STATE_NAMES[d.state]}</td><td>{fmtPct(d.prevalence)}</td><td>{fmtRate(d.rate)}</td>
+                      <td><DiscCell d={d.d!} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="muted small">▲ more resistance than expected · ▼ less resistance than expected</p>
+            </div>
+          </div>
+        </>}
       </div>
       {node}
     </div>
@@ -304,8 +318,9 @@ function SummaryTable({ rows, gene, rateLabel, thr, minN, pick, clear }: {
   )
 }
 
-function RankBars({ ranked, thr, setThr, onPick, selected, show, hide, tip }: {
+function RankBars({ ranked, thr, setThr, onPick, selected, show, hide, tip, unit }: {
   ranked: Row[]; thr: number; setThr: (v: number) => void; onPick: Pick; selected: string[]; show: Show; hide: () => void; tip: (a: string) => TipContent
+  unit: string
 }) {
   const [ref, w] = useWidth<HTMLDivElement>()
   // top 25 plus any selected states outside it, so a selection is always visible here
@@ -320,7 +335,8 @@ function RankBars({ ranked, thr, setThr, onPick, selected, show, hide, tip }: {
   const bottom = yOf(rows.length)
   return (
     <div ref={ref}>
-      <div className="field-label" style={{ marginBottom: 4 }}>Top 25 states{extra.length ? ' + selected' : ''} · linear scale</div>
+      <div className="field-label">Top 25 states{extra.length ? ' + selected' : ''}</div>
+      <div className="axis-cap">Axis: {unit}</div>
       <svg width={w} height={bottom + m.b}>
         {x.ticks(4).map((t) => (
           <g key={t} className="grid"><line x1={x(t)} x2={x(t)} y1={m.t - 4} y2={bottom} />
@@ -368,7 +384,8 @@ function FocusLines({ rows, thr, setThr, states, dark, unit, isDefault, pick, sh
   const header = (
     <div className="controls" style={{ justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 6 }}>
       <div>
-        <div className="field-label">{unit} by year{isDefault ? ' · top 3 states (select states to compare)' : ' · selected states'}</div>
+        <div className="field-label">By year · {isDefault ? 'top 3 states (select states to compare)' : 'selected states'}</div>
+        <div className="axis-cap">Axis: {unit}</div>
         <div className="legend" style={{ marginTop: 6 }}>
           {series.map((d) => {
             const above = d.pts.filter((p) => (p.rate ?? 0) >= thr).length
@@ -454,13 +471,13 @@ function FocusLines({ rows, thr, setThr, states, dark, unit, isDefault, pick, sh
         <DragThreshold orient="h" at={thrY} from={m.l} to={w - m.r} label={`threshold ${fmtRate(thr)}`}
           onChange={(py) => setThr(tidy(Math.max(scale === 'log' ? y.domain()[0] : 0, Math.min(y.domain()[1], y.invert(py)))))} />
       </svg>
-      <div className="muted small">Shaded = above threshold; filled points mark years above it; ▲ in the hover = above threshold. Hover a legend chip to isolate a state.</div>
+      <div className="muted small">Shaded band and filled points = at or above the threshold. Hover a chip to highlight one state.</div>
     </div>
   )
 }
 
-function PrevDots({ rows, show, hide, tip, selected, onPick, pooled }: {
-  rows: Row[]; show: Show; hide: () => void; tip: (a: string) => TipContent; selected: string[]; onPick: Pick; pooled: boolean
+function PrevDots({ rows, show, hide, tip, selected, onPick, pooled, gene }: {
+  rows: Row[]; show: Show; hide: () => void; tip: (a: string) => TipContent; selected: string[]; onPick: Pick; pooled: boolean; gene: string
 }) {
   const [ref, w] = useWidth<HTMLDivElement>()
   const top = rows.slice(0, 25)
@@ -480,7 +497,8 @@ function PrevDots({ rows, show, hide, tip, selected, onPick, pooled }: {
     .nice().range([m.l, w - m.r])
   return (
     <div ref={ref}>
-      <div className="field-label" style={{ marginBottom: 4 }}>Top 25 states{extra.length ? ' + selected' : ''} · prevalence{pooled ? ' with 95% CI' : ''}</div>
+      <div className="field-label">Top 25 states{extra.length ? ' + selected' : ''}</div>
+      <div className="axis-cap">Axis: % of isolates carrying {gene}{pooled ? ' · grey line = 95% confidence interval' : ''}</div>
       <svg width={w} height={yOf(list.length) + 4}>
         {x.ticks(5).map((t) => (
           <g key={t} className="grid"><line x1={x(t)} x2={x(t)} y1={m.t - 4} y2={yOf(list.length)} />
@@ -535,7 +553,8 @@ function Trend({ trend, rows, states, gene, dark, show, hide }: {
   const labelY = dodgeLabels(endY, 13, m.t + 4, h - m.b)
   return (
     <div ref={ref}>
-      <div className="field-label">Share of isolates with {gene} by year · {states.length ? 'selected states vs national' : 'national (select states to compare)'}</div>
+      <div className="field-label">By year · {states.length ? 'selected states vs national' : 'national (select states to compare)'}</div>
+      <div className="axis-cap">Axis: % of isolates carrying {gene}</div>
       <div className="legend" style={{ margin: '6px 0' }}>
         {series.map((s) => (
           <span key={s.key} className="key">
@@ -610,7 +629,7 @@ function Scatter({ rows, dThr, show, hide, tip, selected, onPick, gene, xLabel }
         {xTicks.map((t) => (<g key={t} className="grid"><line x1={x(t)} x2={x(t)} y1={m.t} y2={h - m.b} />
           <text x={x(t)} y={h - m.b + 14} textAnchor="middle">{fmtRate(t)}</text></g>))}
         <text x={(m.l + w - m.r) / 2} y={h - 4} textAnchor="middle">{xLabel}</text>
-        <text transform={`translate(12,${(m.t + h - m.b) / 2}) rotate(-90)`} textAnchor="middle">Share with {gene} →</text>
+        <text transform={`translate(12,${(m.t + h - m.b) / 2}) rotate(-90)`} textAnchor="middle">% of isolates with {gene} →</text>
         {sorted.map((r) => {
           const flag = Math.abs(r.d!) >= dThr
           const sel = selected.includes(r.state)

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as d3 from 'd3'
+import { SectionHead, HowTo, Term } from '../components/Help'
 import { useApi, useDark, useWidth, divInterpolator, aggWord, pickWith, fmtInt, fmtRate, SOURCE_VAR } from '../lib'
 import type { AggHow, ModKeys } from '../lib'
 import type { ClusterRow, ApiParams } from '../lib'
@@ -75,6 +76,13 @@ export default function Clusters() {
 
   return (
     <div className="grid">
+      <HowTo id="clusters">
+        <ol>
+          <li>Set the filters above. They apply to every chart on this page.</li>
+          <li>The bar chart ranks the largest <Term k="snp">SNP clusters</Term>; the network links clusters with similar trends over time.</li>
+          <li><b>Click a cluster</b> in either chart (<b>Ctrl/⌘-click</b> for several) to compare their curves and see details.</li>
+        </ol>
+      </HowTo>
       <FilterPanel>
         <FilterGroup label="Isolates"><PathogenField /><SourcesField /><HostField /><ProductField /><StateMultiSelect /></FilterGroup>
         <FilterGroup label="AMR"><GeneField /></FilterGroup>
@@ -85,15 +93,15 @@ export default function Clusters() {
       </FilterPanel>
 
       <div className="card" style={{ opacity: top.loading ? 0.6 : 1 }}>
-        <div className="section-head">
-          <h2>Top {k} SNP clusters by discovery rate, {f.y0}–{f.y1}{scopeTxt}</h2></div>
-        <div className="controls" style={{ justifyContent: 'space-between' }}>
-          <p className="sub" style={{ margin: 0, maxWidth: 760 }}>
-            Ranked by {rateLabel(f.agg).toLowerCase()} {f.agg !== 'sum' && '(counted per year across the window, then combined) '}
-            {f.gene.length > 0 && <>among isolates carrying {geneText(f.gene)} </>}· bars are split by isolation source.
-            {' '}<b>{above.length}</b> of {rows.length} clusters are at or above {fmtRate(thr)} — drag the threshold line or its handle.
-            Click a bar to compare it below · Ctrl/⌘-click to add.
-          </p>
+        <SectionHead title={<>Top {k} SNP clusters{scopeTxt}</>}
+          sub={<>{rateLabel(f.agg)}, {f.y0}–{f.y1} · <b>{above.length}</b> of {rows.length} ≥ threshold {fmtRate(thr)}</>}
+          hint="Click a bar · Ctrl/⌘-click to add · drag the line"
+          info={<>
+            <p>Each bar is one <Term k="snp">SNP cluster</Term>, ranked by <Term k="discovery">discovery</Term>: {rateLabel(f.agg).toLowerCase()}{f.agg !== 'sum' && ' (counted per year, then combined)'}{f.gene.length > 0 && <> among isolates carrying {geneText(f.gene)}</>}.</p>
+            <p>Bars are split by isolation <Term k="source">source</Term>. Drag the dashed <Term k="threshold">threshold</Term> line to highlight the clusters above it.</p>
+            <p>Click a bar to add the cluster to the comparison panels below; Ctrl/⌘-click adds more.</p>
+          </>} />
+        <div className="controls" style={{ justifyContent: 'flex-end' }}>
           <div className="controls" style={{ marginBottom: 0 }}>
             <Stepper label="Top-k clusters" value={k} min={1} max={100} onChange={setK} />
             {selectedClusters.length > 0 && <button className="btn" onClick={() => { setSelectedClusters([]); setFocus([]) }}>Clear {selectedClusters.length} selected</button>}
@@ -106,12 +114,14 @@ export default function Clusters() {
 
       <div className="grid g-2e">
         <div className="card" style={{ opacity: net.loading ? 0.6 : 1 }}>
-          <div className="section-head"><h2>Clusters with similar discovery curves</h2></div>
-          <p className="sub">
-            Nodes are the top {netK} clusters (size = isolates, colour = main source). Lines join clusters whose {gran}ly
-            discovery counts correlate ≥ {minCorr.toFixed(2)}. Hover to see neighbours; click to select (Ctrl/⌘-click to add) and see
-            details below. Drag to pan, Ctrl/⌘ + scroll to zoom.
-          </p>
+          <SectionHead title="Clusters with similar trends"
+            sub={<>Linked when {gran}ly counts correlate ≥ {minCorr.toFixed(2)}</>}
+            hint="Click a node · drag to pan · Ctrl/⌘+scroll to zoom"
+            info={<>
+              <p>Each circle is one of the top {netK} <Term k="snp">SNP clusters</Term> (the same ranking as the bar chart above): size = number of isolates, colour = main <Term k="source">source</Term>.</p>
+              <p>A line joins two clusters whose {gran}ly isolate counts rise and fall together (Pearson correlation ≥ {minCorr.toFixed(2)}), e.g. a clinical cluster tracking a food cluster.</p>
+              <p>Hover a circle to see its neighbours; click it to see details and add it to the comparison (Ctrl/⌘-click for several).</p>
+            </>} />
           <div className="controls">
             <Stepper label="Network size" value={netK} min={10} max={200} step={10} onChange={setNetK} />
             <Slider label="Min. correlation" value={minCorr} min={0.3} max={0.95} step={0.05} onChange={setMinCorr} format={(v) => v.toFixed(2)} />
@@ -123,11 +133,13 @@ export default function Clusters() {
             onClose={(c) => setFocus((old) => old.filter((x) => x !== c))} />
         </div>
         <div className="card">
-          <h2>Compare selected clusters</h2>
-          <p className="sub">
-            Each panel has its own y-axis so curve shape can be compared; the dot and dotted line mark each cluster's peak.
-            Click a cluster name to show its details (Ctrl/⌘-click for several). The matrix shows pairwise Pearson correlation.
-          </p>
+          <SectionHead title="Compare selected clusters"
+            sub="Isolates per time step for each cluster; the dot marks its peak"
+            hint="Click a name for details"
+            info={<>
+              <p>One panel per selected cluster. Each panel has its own y-axis so the shapes of the curves can be compared; the dot and dotted line mark the peak.</p>
+              <p>The matrix shows how strongly each pair of curves correlates (1 = identical shape). Click a cluster name for its details (Ctrl/⌘-click for several).</p>
+            </>} />
           <Compare ids={selectedClusters} gran={gran} base={base} show={show} hide={hide} focus={focus}
             onFocus={(c, e) => setFocus((old) => pickWith(old, c, e, MAX_CLUSTERS))}
             onRemove={(c) => { pickCluster(c, { ctrlKey: true, metaKey: false, shiftKey: false }); setFocus((old) => old.filter((x) => x !== c)) }} />

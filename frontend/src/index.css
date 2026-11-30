@@ -369,3 +369,56 @@ button.coverage:hover { border-color: var(--border); background: var(--surface-2
 .cov-row .sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
 .header-row .tabs { padding: 0; margin: 0 0 -12px; align-self: flex-end; }
 .header-row .tab { padding: 10px 12px 12px; }
+
+/* ---------------------------------------------------------- help: titles, ⓘ popovers, hints, terms */
+.shead { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 10px; }
+.shead-main { min-width: 0; }
+.shead h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; }
+.shead .sub.one { margin: 0; }
+.shead-side { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+.info, .term { position: relative; display: inline-flex; align-items: center; }
+.info { cursor: help; outline: none; }
+.info-i {
+  width: 17px; height: 17px; border-radius: 50%; border: 1.5px solid var(--text-muted); color: var(--text-muted);
+  font: italic 600 11px/1 Georgia, serif; display: inline-flex; align-items: center; justify-content: center;
+}
+.info:hover .info-i, .info:focus .info-i { border-color: var(--accent); color: var(--accent); }
+.term { border-bottom: 1px dotted var(--text-muted); cursor: help; outline: none; }
+.term:hover, .term:focus { border-bottom-color: var(--accent); }
+.pop {
+  display: none; position: absolute; z-index: 60; top: calc(100% + 6px); left: 0; width: 260px;
+  background: var(--surface-1); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 9px 11px; font-size: 12.5px; line-height: 1.45; font-weight: 400; text-transform: none;
+  letter-spacing: 0; white-space: normal; text-align: left; font-style: normal;
+}
+.pop.wide { width: 360px; }
+.info:hover > .pop, .info:focus > .pop, .term:hover > .pop, .term:focus > .pop { display: block; }
+.pop .term .pop { top: auto; bottom: calc(100% + 6px); width: 240px; }
+.pop b { font-weight: 600; color: var(--text-primary); }
+.pop p { margin: 0 0 6px; } .pop p:last-child { margin: 0; }
+
+.hint {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+  font-size: 11.5px; color: var(--text-secondary); background: var(--surface-2); border: 1px dashed var(--border);
+}
+.hint svg { color: var(--accent); flex: none; }
+
+.howto {
+  display: flex; align-items: flex-start; gap: 12px; padding: 10px 14px; border-radius: 10px;
+  background: var(--accent-soft); border: 1px solid var(--border); font-size: 13px; color: var(--text-primary);
+}
+.howto-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); white-space: nowrap; padding-top: 2px; }
+.howto-body { flex: 1; }
+.howto-body ol { margin: 0; padding-left: 18px; } .howto-body li { margin: 1px 0; }
+.howto-show { justify-self: start; }
+
+/* States page view tabs (drive the map colour and the section shown) */
+.view-tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.view-tabs .vt {
+  border: 1px solid var(--border); background: var(--surface-1); color: var(--text-secondary); border-radius: 8px;
+  padding: 6px 12px; font-size: 13px; cursor: pointer; display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px;
+}
+.view-tabs .vt small { font-size: 11px; color: var(--text-muted); }
+.view-tabs .vt[aria-selected='true'] { border-color: var(--accent); background: var(--accent-soft); color: var(--text-primary); font-weight: 600; }
+.axis-cap { font-size: 11px; color: var(--text-muted); margin: 2px 0 4px; }

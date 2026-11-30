@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import * as d3 from 'd3'
+import { SectionHead, HowTo, Term } from '../components/Help'
 import { useApi, useDark, useWidth, seqInterpolator, aggregate, aggWord, dodgeLabels, fmtInt, fmtPct, SOURCE_VAR, STATE_NAMES } from '../lib'
 import type { AggHow, RateRow } from '../lib'
 import { useSection } from '../store'
@@ -62,6 +63,13 @@ export default function Sources() {
 
   return (
     <div className="grid">
+      <HowTo id="sources">
+        <ol>
+          <li>Set the filters above, including the <Term k="amr">AMR gene</Term>. They apply to every chart on this page.</li>
+          <li>In the first chart, tick the <Term k="source">sources</Term> to compare and pick a measure. Hover lines and boxes for exact values.</li>
+          <li>In the second chart, <b>click states</b> on the map (<b>Ctrl/⌘-click</b> for several) to compare their source mix.</li>
+        </ol>
+      </HowTo>
       <FilterPanel>
         <FilterGroup label="Isolates"><PathogenField /><SourcesField /><HostField /><ProductField /></FilterGroup>
         <FilterGroup label="AMR"><GeneField /></FilterGroup>
@@ -72,12 +80,14 @@ export default function Sources() {
       </FilterPanel>
 
       <div className="card" style={{ opacity: gs.loading ? 0.6 : 1 }}>
-        <div className="section-head">
-          <h2>Which sources carry <i>{gene}</i>, and how is that shifting?</h2></div>
-        <p className="sub">
-          All US isolates with {gene}, {f.y0}–{f.y1}, by isolation source. Pick the sources to compare; each one is a line on the same
-          zero baseline so rises and falls can be read directly.
-        </p>
+        <SectionHead title={<><i>{gene}</i>&nbsp;carriers by source</>}
+          sub={<>US isolates carrying {gene}, {f.y0}–{f.y1}</>}
+          hint="Hover for values"
+          info={<>
+            <p>Left: one line per <Term k="source">source</Term> by year, in the measure chosen below. Pick which sources to compare with the chips.</p>
+            <p>Right: the <Term k="subsource">sub-sources</Term> of the carriers (e.g. chicken within food); box size = number of isolates.</p>
+            <p>Measures: <b>Share among selected</b> = each source's % of carriers within the ticked sources; <b>Share of all carriers</b> = % of every carrier; <b>Count</b> = number of isolates; <b>% of source carrying gene</b> = <Term k="prevalence">prevalence</Term> within that source.</p>
+          </>} />
         <div className="controls">
           <div className="field">
             <span className="field-label">Compare sources</span>
@@ -245,12 +255,13 @@ function StateCompare({ params, show, hide, minN }: { params: Record<string, str
 
   return (
     <div className="card" style={{ opacity: loading ? 0.6 : 1 }}>
-      <div className="section-head">
-        <h2>How does the mix of isolate sources compare between states?</h2></div>
-      <p className="sub">
-        Click states on the map to compare them (Ctrl/⌘-click to add). Each treemap shows the selected state's isolates by source and
-        sub-source, {f.y0}–{f.y1}; change the window in the filters above to see how the mix shifts over time.
-      </p>
+      <SectionHead title="Source mix by state"
+        sub={<>Isolates by source and sub-source in each selected state, {f.y0}–{f.y1}</>}
+        hint="Click a state · Ctrl/⌘-click to add"
+        info={<>
+          <p>Click a state on the map to show its mix; Ctrl/⌘-click adds more states side by side (the selection is shared with the State surveillance page).</p>
+          <p>Each box is a <Term k="subsource">sub-source</Term>, sized by its number of <Term k="isolate">isolates</Term> and coloured by <Term k="source">source</Term>. Change the years in the filters to see how the mix shifts.</p>
+        </>} />
       <div className="grid g-map">
         <div>
           <USMap value={(a) => byState.get(a) ?? null} color={(v) => (v > 0 ? color(v) : 'var(--nodata)')} selected={selectedStates}
