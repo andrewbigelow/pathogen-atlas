@@ -411,7 +411,7 @@ def _corr(mat: dict, ids: list[str]) -> list[list[Optional[float]]]:
 
 
 @app.get("/api/clusters/network")
-def clusters_network(f: F = Depends(), k: int = 60, min_corr: float = 0.6,
+def clusters_network(f: F = Depends(), k: int = 60, min_corr: float = 0.8,
                      granularity: str = "month", agg: str = "mean", min_n: int = 1):
     """Top-k clusters as nodes; edges join clusters whose discovery time-series correlate."""
     top = _top_clusters(f.key(), min(max(k, 2), 200), agg if agg in AGGS else "mean", min_n)

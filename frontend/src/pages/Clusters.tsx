@@ -50,7 +50,7 @@ export default function Clusters() {
   const [k, setK] = useState(20)
   const [rateThr, setRateThr] = useState<number | null>(null)
   const [netK, setNetK] = useState(80)
-  const [minCorr, setMinCorr] = useState(0.7)
+  const [minCorr, setMinCorr] = useState(0.8)
   const [gran, setGran] = useState<'year' | 'month'>('month')
   // clusters whose details are shown under the network (last clicked first)
   const [focus, setFocus] = useState<string[]>([])
