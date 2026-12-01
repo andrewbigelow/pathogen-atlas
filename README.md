@@ -1,6 +1,12 @@
 # Pathogen Atlas
 
-This is the Team 5 interactive visualization of **NCBI Pathogen Detection** isolates joined to **USDA ERS Farm Income and Wealth Statistics** (annual cash receipts by commodity and state). It implements visualization tasks T1–T9 from the process book.
+Pathogen Atlas is an interactive web app for exploring foodborne bacteria collected across the United States. It combines genome-sequenced isolates of *Salmonella*, *Campylobacter*, *Listeria* and *E. coli*/*Shigella* from **NCBI Pathogen Detection** with each state's farm output from **USDA ERS Farm Income and Wealth Statistics** (annual cash receipts by commodity).
+
+It has three linked pages:
+
+- **State surveillance:** compare states on how many isolates they report relative to the size of their agriculture, how common an antimicrobial resistance (AMR) gene is among those isolates, and where the two disagree.
+- **Isolate sources:** see which sources (clinical, food, animal, environment) carry an AMR gene over time, and how the mix of sources differs between states.
+- **SNP clusters:** find the largest groups of closely related isolates (likely outbreaks or shared contamination sources) and the clusters whose case counts rise and fall together.
 
 The stack is FastAPI with DuckDB on the backend and React, TypeScript, D3 and us-atlas on the frontend.
 
@@ -271,7 +277,7 @@ The changes from `v0.2.0` to `v1.0.0` respond to the user study: shorter chart t
 
 We used **Claude Code** (Anthropic's coding agent, running Claude models) as an implementation assistant throughout the project. We used it to:
 
-- write and debug code for the data pipeline, the FastAPI backend and the React/D3 frontend, following our own designs from the process book;
+- write and debug code for the data pipeline, the FastAPI backend and the React/D3 frontend, following our own designs;
 - revise the interface after the user study, based on the changes we chose from the study feedback;
 - draft documentation, including this README, and set up the repository and releases.
 
