@@ -212,7 +212,7 @@ def genes(f: F = Depends(), limit: int = 400):
     """, p)
 
 
-# ------------------------------------------------------------------ T9 completeness
+# ------------------------------------------------------------------ completeness
 @app.get("/api/completeness")
 def completeness(f: F = Depends()):
     """Share of isolates (ignoring the year filter) with a usable collection year and state."""
@@ -244,7 +244,7 @@ def completeness(f: F = Depends()):
     return {**r, "by_year": by_year, "by_source": by_source}
 
 
-# ---------------------------------------------------- T1 / T2 adjusted isolate rate
+# ---------------------------------------------------- adjusted isolate rate
 @app.get("/api/state_rates")
 def state_rates(f: F = Depends(), commodity: str = "all", norm: str = "economic"):
     """Per state x year: isolate count, denominator and the normalized rate.
@@ -275,7 +275,7 @@ def state_rates(f: F = Depends(), commodity: str = "all", norm: str = "economic"
             "commodities": f.commodities() if norm == "species" else [commodity]}
 
 
-# ------------------------------------------------------- T3 / T4 AMR gene prevalence
+# ------------------------------------------------------- AMR gene prevalence
 @app.get("/api/gene_prevalence")
 def gene_prevalence(gene: str = "", f: F = Depends(), commodity: str = "all", norm: str = "economic"):
     """Per state x year: isolates, isolates carrying `gene`, denominator and detection rate."""
@@ -304,7 +304,7 @@ def gene_prevalence(gene: str = "", f: F = Depends(), commodity: str = "all", no
     return {"gene": gene, "rows": rows, "trend": trend}
 
 
-# ------------------------------------------------------------- T5 / T6 SNP clusters
+# ------------------------------------------------------------- SNP clusters
 AGGS = ("sum", "mean", "median", "min", "max")
 
 
@@ -440,7 +440,7 @@ def cluster_detail(cluster: str):
     return rows
 
 
-# --------------------------------------------------------------- T7 gene by source
+# --------------------------------------------------------------- gene by source
 @app.get("/api/gene_sources")
 def gene_sources(gene: str = "", f: F = Depends()):
     f.genes, f.sources = [], ",".join(ALL_SOURCES)
@@ -463,7 +463,7 @@ def gene_sources(gene: str = "", f: F = Depends()):
     return {"gene": gene, "by_year": by_year, "subsources": sub, "denominator": denom}
 
 
-# ------------------------------------------------------------- T8 states x sources
+# ------------------------------------------------------------- states x sources
 @app.get("/api/state_sources")
 def state_sources(f: F = Depends()):
     if not f.states:

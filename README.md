@@ -10,7 +10,7 @@ It has three linked pages:
 
 The stack is FastAPI with DuckDB on the backend and React, TypeScript, D3 and us-atlas on the frontend.
 
-**Contents:** [Install and run](#install-and-run) · [Data](#data) · [Architecture](#architecture) · [Tasks → views](#tasks--views) · [Releases](#releases) · [AI use statement](#ai-use-statement) · [Third-party libraries and licenses](#third-party-libraries-and-licenses)
+**Contents:** [Install and run](#install-and-run) · [Data](#data) · [Architecture](#architecture) · [Questions → views](#questions--views) · [Releases](#releases) · [AI use statement](#ai-use-statement) · [Third-party libraries and licenses](#third-party-libraries-and-licenses)
 
 ## Install and run
 
@@ -222,11 +222,11 @@ The main endpoints are:
 
 | Endpoint | Used by |
 |---|---|
-| `/api/meta`, `/api/genes`, `/api/completeness` | Filter options, the gene search, and the coverage widget and drawer (T9) |
-| `/api/state_rates` | Detection rate by state and year (T1, T2) |
-| `/api/gene_prevalence` | AMR gene prevalence with confidence intervals (T3, T4) |
-| `/api/gene_sources`, `/api/state_sources` | Source shares over time and sub-source treemaps (T7, T8) |
-| `/api/clusters/top`, `/api/clusters/network`, `/api/clusters/series`, `/api/clusters/{id}` | Cluster ranking, similarity network, discovery curves and correlation matrix, and cluster details (T5, T6) |
+| `/api/meta`, `/api/genes`, `/api/completeness` | Filter options, the gene search, and the coverage widget and drawer |
+| `/api/state_rates` | Detection rate by state and year |
+| `/api/gene_prevalence` | AMR gene prevalence with confidence intervals |
+| `/api/gene_sources`, `/api/state_sources` | Source shares over time and sub-source treemaps |
+| `/api/clusters/top`, `/api/clusters/network`, `/api/clusters/series`, `/api/clusters/{id}` | Cluster ranking, similarity network, discovery curves and correlation matrix, and cluster details |
 
 ### How the views are linked
 
@@ -234,25 +234,25 @@ The main endpoints are:
 - **State surveillance:**
   - The map, ranked bars, discrepancy scatter and summary table share one set of **selected states**. Clicking a state in any of them selects it everywhere, and the yearly line charts below draw the selected states.
   - The three **view tabs** (Detection rate / AMR gene prevalence / Discrepancy) show one section at a time and set the map's coloring.
-  - The detection threshold is shared by the ranked bars (T1) and the yearly lines (T2). Dragging it in either updates both and the summary table.
+  - The detection threshold is shared by the ranked bars and the yearly lines. Dragging it in either updates both and the summary table.
 - **Isolate sources:** states picked on the map decide which sub-source treemaps are drawn side by side.
 - **SNP clusters:** the ranked bars, the similarity network and the comparison panels share one set of **selected clusters**. Clicking a cluster in either chart adds its discovery curve to the comparison panels and shows its details.
 - **Selection rule everywhere:** a plain click selects one item, and Ctrl/⌘-click adds or removes items.
 - **Coverage:** the header widget always summarizes the data for the current page's filters, and its drawer breaks that down further.
 
-## Tasks → views
+## Questions → views
 
-| Task | Page | View |
+| Question | Page | View |
 |---|---|---|
-| T1 states above an adjusted-rate threshold | State surveillance | Shared map (color by detection rate) + linear ranked bars with a draggable threshold line/handle |
-| T2 years a state is above threshold | State surveillance | Line chart per selected state, draggable horizontal threshold (synced with T1), years above listed in the summary table |
-| T3 compare states on AMR gene prevalence | State surveillance | Map (color by prevalence) + ranked prevalence with 95% Wilson CI + selected states vs national trend |
-| T4 prevalence vs detection discrepancy | State surveillance | Log scatter colored red/blue/gray by discrepancy threshold, flagged table, map coloring |
-| T5 top-k clusters above a discovery-rate threshold | SNP clusters | Ranked bars stacked by source, top-k stepper, draggable threshold |
-| T6 clusters with similar discovery curves | SNP clusters | Correlation network (Spearman by default, Pearson optional) + detail panel + small multiples (peak marker) + correlation matrix |
-| T7 source share of a gene's carriers over time | Isolate sources | One line per chosen source (share among chosen / of all / count / carriage %) + sub-source treemap |
-| T8 compare source shares between states | Isolate sources | Map to pick states + one sub-source treemap per state, side by side |
-| T9 share with usable date and state | Header widget + Data coverage drawer | Summary for the current page's filters; drawer breaks it down by source, year, state provenance and date precision |
+| Which states report more isolates than a threshold, relative to their farm output? | State surveillance | Shared map (color by detection rate) + linear ranked bars with a draggable threshold line/handle |
+| In which years was a state above that threshold? | State surveillance | Line chart per selected state, draggable horizontal threshold (synced with the ranked bars), years above listed in the summary table |
+| How common is an AMR gene in each state? | State surveillance | Map (color by prevalence) + ranked prevalence with 95% Wilson CI + selected states vs national trend |
+| Where do resistance prevalence and detection rate disagree? | State surveillance | Log scatter colored red/blue/gray by discrepancy threshold, flagged table, map coloring |
+| Which SNP clusters gained the most isolates in the selected years? | SNP clusters | Ranked bars stacked by source, top-k stepper, draggable threshold |
+| Which clusters rise and fall together over time? | SNP clusters | Correlation network (Spearman by default, Pearson optional) + detail panel + small multiples (peak marker) + correlation matrix |
+| Which sources carry an AMR gene, and how has that changed? | Isolate sources | One line per chosen source (share among chosen / of all / count / carriage %) + sub-source treemap |
+| How does the mix of sources differ between states? | Isolate sources | Map to pick states + one sub-source treemap per state, side by side |
+| How much of the data has a usable date and state? | Header widget + Data coverage drawer | Summary for the current page's filters; drawer breaks it down by source, year, state provenance and date precision |
 
 The filters on each page are grouped as Isolates / AMR / Time / Measure:
 
