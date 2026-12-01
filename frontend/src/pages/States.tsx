@@ -176,7 +176,6 @@ export default function States() {
               <span className="key"><svg width={12} height={12}><rect width={12} height={12} fill="url(#hatch)" /></svg>fewer than {minN}</span>
               <span className="key"><span className="sw" style={{ background: 'var(--nodata)' }} />no data</span>
             </div>
-            <YearRange />
           </div>
           <SummaryTable rows={selectedStates.map((s) => byState.get(s)).filter((s): s is Row => !!s)} gene={gene}
             rateLabel={rateLabel} thr={thr} minN={minN} pick={pickState} clear={() => setSelectedStates([])} />

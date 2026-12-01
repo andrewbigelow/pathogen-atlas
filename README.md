@@ -85,7 +85,7 @@ Counts are from the NCBI snapshot of 13–15 Nov 2026 and the USDA release of 3 
 | T8 compare source shares between states | Isolate sources | Map to pick states + one sub-source treemap per state, side by side |
 | T9 share with usable date and state | Header widget + Data coverage drawer | Summary for the current page's filters; drawer breaks it down by source, year, state provenance and date precision |
 
-The **State surveillance** page has one map shared by T1, T3 and T4. Three view tabs under the map (Detection rate / AMR gene prevalence / Discrepancy) show one section at a time and set the map's coloring. The year range and "Combine years by" appear both in the filter panel and under the map, and stay in sync. States selected on the map, bars or scatter appear in a summary table (rate, years above threshold, prevalence with CI, discrepancy) and drive every section below. Plain click selects one item; Ctrl/⌘-click adds or removes. This applies everywhere, including clusters.
+The **State surveillance** page has one map shared by T1, T3 and T4. Three view tabs under the map (Detection rate / AMR gene prevalence / Discrepancy) show one section at a time and set the map's coloring. The year range and "Combine years by" are in the filter panel. States selected on the map, bars or scatter appear in a summary table (rate, years above threshold, prevalence with CI, discrepancy) and drive every section below. Plain click selects one item; Ctrl/⌘-click adds or removes. This applies everywhere, including clusters.
 
 Each page keeps **its own filters**, grouped as Isolates / AMR / Time / Measure, so changing one page never changes another:
 

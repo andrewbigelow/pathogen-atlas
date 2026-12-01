@@ -54,7 +54,7 @@ export function Select({ label, value, onChange, options, width, id }: {
 // ---------------------------------------------------------------- year range + aggregation
 
 /** Two-thumb year slider with a "combine years by" dropdown; commits after the thumb settles
- *  so dragging doesn't flood the API. Sits under the map of the page it controls. */
+ *  so dragging doesn't flood the API. Lives in each page's filter panel. */
 export function YearRange() {
   const { meta, f, setF } = useSection()
   const [v, setV] = useState<[number, number]>([f.y0, f.y1])
